@@ -1,0 +1,228 @@
+/* ==================================
+   NAVBAR
+================================== */
+
+:host {
+  display: block;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
+
+.restaurant-navbar {
+  background-color: var(--white);
+  border-bottom: 1px solid var(--border-color);
+  box-shadow: 0 3px 15px rgba(0, 0, 0, 0.04);
+}
+
+.navbar-wrapper {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 82px;
+  gap: 15px;
+}
+
+/* ==================================
+   RESTAURANT BRAND
+================================== */
+
+.restaurant-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+}
+
+.logo-icon {
+  width: 50px;
+  height: 50px;
+  background-color: var(--primary);
+  color: var(--white);
+  border-radius: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 25px;
+  flex-shrink: 0;
+}
+
+.brand-content h2 {
+  font-size: 23px;
+  font-weight: 700;
+  color: var(--primary);
+  margin: 0;
+  letter-spacing: -0.5px;
+}
+
+.brand-content span {
+  font-size: 12px;
+  color: var(--text-light);
+}
+
+/* ==================================
+   NAVBAR ACTIONS
+================================== */
+
+.navbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+/* ==================================
+   TABLE NUMBER
+================================== */
+
+.table-badge {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background-color: #edf5ef;
+  color: var(--primary);
+  padding: 10px 18px;
+  border-radius: 30px;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.table-badge i {
+  font-size: 16px;
+}
+
+/* ==================================
+   ACTION BUTTONS
+================================== */
+
+.action-button {
+  width: 45px;
+  height: 45px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 50%;
+  background-color: var(--background);
+  color: var(--primary);
+  font-size: 21px;
+  position: relative;
+  transition: var(--transition);
+}
+
+.action-button:hover {
+  background-color: var(--primary);
+  color: var(--white);
+  transform: translateY(-3px);
+}
+
+.active-link {
+  background-color: var(--primary);
+  color: var(--white);
+}
+
+/* ==================================
+   CART COUNT
+================================== */
+
+.cart-count {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 21px;
+  height: 21px;
+  padding: 0 5px;
+  background-color: var(--secondary-dark);
+  color: var(--white);
+  border-radius: 20px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 700;
+  border: 2px solid var(--white);
+}
+
+/* ==================================
+   TABLET RESPONSIVE
+================================== */
+
+@media (max-width: 768px) {
+
+  .navbar-wrapper {
+    min-height: 70px;
+  }
+
+  .navbar-actions {
+    gap: 12px;
+  }
+
+  .brand-content h2 {
+    font-size: 19px;
+  }
+
+  .brand-content span {
+    display: none;
+  }
+
+  .logo-icon {
+    width: 42px;
+    height: 42px;
+    font-size: 21px;
+  }
+
+  .table-badge {
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+}
+
+/* ==================================
+   MOBILE RESPONSIVE
+================================== */
+
+@media (max-width: 576px) {
+
+  .navbar-wrapper {
+    min-height: 65px;
+    gap: 8px;
+  }
+
+  .restaurant-brand {
+    gap: 7px;
+  }
+
+  .brand-content h2 {
+    font-size: 16px;
+  }
+
+  .logo-icon {
+    width: 36px;
+    height: 36px;
+    font-size: 18px;
+    border-radius: 11px;
+  }
+
+  .navbar-actions {
+    gap: 8px;
+  }
+
+  .table-badge {
+    padding: 7px 10px;
+    font-size: 12px;
+    gap: 4px;
+  }
+
+  .table-badge i {
+    font-size: 13px;
+  }
+
+  .action-button {
+    width: 37px;
+    height: 37px;
+    font-size: 18px;
+  }
+
+  .order-button {
+    display: none;
+  }
+}

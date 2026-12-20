@@ -1,0 +1,250 @@
+<div class="tracking-page">
+  <div class="container">
+    <!-- PAGE HEADER -->
+
+    <div class="tracking-heading">
+      <span>YOUR DINING EXPERIENCE</span>
+
+      <h1>My Orders</h1>
+
+      <p>Track your food and review your order history.</p>
+    </div>
+
+    <ng-container *ngIf="orders$ | async as orders">
+      <ng-container *ngIf="orders.length > 0; else emptyOrders">
+        <!-- ORDER CARD -->
+
+        <div class="tracking-card" *ngFor="let order of orders">
+          <!-- ORDER HEADER -->
+
+          <!-- TEMPORARY STATUS TESTING -->
+
+          <div class="status-testing mb-3">
+            <label class="form-label fw-bold">
+              Update Order Status (Testing)
+            </label>
+
+            <select
+              class="form-select"
+              [ngModel]="order.orderStatus"
+              (ngModelChange)="changeOrderStatus(order.orderId, $event)"
+            >
+              <option *ngFor="let status of orderStatuses" [ngValue]="status">
+                {{ status }}
+              </option>
+            </select>
+          </div>
+
+          <div class="order-header">
+            <div>
+              <h4>{{ order.orderId }}</h4>
+
+              <p>
+                Table {{ order.tableNumber }}
+
+                ·
+
+                {{ order.orderDate | date: "dd MMM, hh:mm a" }}
+              </p>
+            </div>
+
+            <span
+              class="status-badge"
+              [ngClass]="order.orderStatus.toLowerCase()"
+            >
+              {{ order.orderStatus }}
+            </span>
+          </div>
+
+          <!-- FOOD PREVIEW -->
+
+          <div class="food-preview">
+            <div class="preview-item" *ngFor="let item of order.items">
+              <img [src]="item.food.image" [alt]="item.food.name" />
+
+              <div>
+                <h5>{{ item.food.name }}</h5>
+
+                <small> Quantity {{ item.quantity }} </small>
+              </div>
+            </div>
+          </div>
+
+          <!-- BILL INFORMATION -->
+
+          <div class="order-total">
+            <div>
+              <small>Total Amount</small>
+
+              <h4>
+                {{ order.totalAmount | currency: "INR" }}
+              </h4>
+            </div>
+
+            <div class="text-end">
+              <small>Payment Status</small>
+
+              <h6
+                [ngClass]="{
+                  'text-success': order.paymentStatus === 'Paid',
+                  'text-primary': order.paymentStatus === 'Demo Paid',
+                  'text-secondary': order.paymentStatus === 'Pending',
+                }"
+              >
+                {{ order.paymentStatus }}
+              </h6>
+            </div>
+          </div>
+
+          <!-- TRACK ORDER BUTTON -->
+
+          <button
+            class="details-button"
+            (click)="toggleDetails(order.orderId)"
+            [attr.aria-expanded]="expandedOrderId === order.orderId"
+          >
+            <span>
+              {{
+                expandedOrderId === order.orderId
+                  ? "Hide Details"
+                  : "Track Order"
+              }}
+            </span>
+
+            <i
+              class="bi"
+              [ngClass]="
+                expandedOrderId === order.orderId
+                  ? 'bi-chevron-up'
+                  : 'bi-chevron-down'
+              "
+            >
+            </i>
+          </button>
+
+          <!-- EXPANDED DETAILS -->
+
+          <div
+            class="expanded-details"
+            *ngIf="expandedOrderId === order.orderId"
+          >
+            <!-- CANCELLED ORDER -->
+
+            <div
+              class="alert alert-danger"
+              *ngIf="order.orderStatus === 'Cancelled'"
+            >
+              This order has been cancelled.
+            </div>
+
+            <!-- ORDER TIMELINE -->
+
+            <div
+              class="order-timeline"
+              *ngIf="order.orderStatus !== 'Cancelled'"
+            >
+              <div
+                class="timeline-step"
+                *ngFor="let step of trackingSteps; let i = index"
+                [class.completed]="i < getCurrentStep(order.orderStatus)"
+                [class.current]="i === getCurrentStep(order.orderStatus)"
+              >
+                <div class="timeline-icon">
+                  <i
+                    class="bi"
+                    [ngClass]="
+                      i < getCurrentStep(order.orderStatus)
+                        ? 'bi-check-lg'
+                        : step.icon
+                    "
+                  >
+                  </i>
+                </div>
+
+                <div class="timeline-content">
+                  <h5>{{ step.title }}</h5>
+
+                  <p>{{ step.description }}</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- CUSTOMER INSTRUCTIONS -->
+
+            <div class="special-note" *ngIf="order.specialInstructions">
+              <strong>Special Instructions</strong>
+
+              <p>{{ order.specialInstructions }}</p>
+            </div>
+
+            <!-- ACTION BUTTONS -->
+
+            <div class="order-actions">
+              <a routerLink="/customer/menu" class="order-more">
+                <i class="bi bi-plus-circle"></i>
+
+                Order More
+              </a>
+
+              <a
+                *ngIf="
+                  order.orderStatus === 'Served' &&
+                  order.paymentStatus === 'Pending'
+                "
+                routerLink="/customer/payment"
+                [queryParams]="{ orderId: order.orderId }"
+                class="pay-button"
+              >
+                <i class="bi bi-credit-card"></i>
+
+                Pay Bill
+              </a>
+              <a
+                *ngIf="
+                  order.orderStatus === 'Served' &&
+                  order.paymentStatus !== 'Pending'
+                "
+                routerLink="/customer/payment"
+                [queryParams]="{ orderId: order.orderId }"
+                class="pay-button"
+              >
+                <i class="bi bi-receipt"></i>
+
+                View Bill
+              </a>
+
+              <a
+                *ngIf="order.orderStatus === 'Served'"
+                routerLink="/customer/feedback"
+                [queryParams]="{ orderId: order.orderId }"
+                class="feedback-button"
+              >
+                <i class="bi bi-star"></i>
+
+                {{
+                  feedbackService.hasFeedback(order.orderId)
+                    ? "View Feedback"
+                    : "Give Feedback"
+                }}
+              </a>
+            </div>
+          </div>
+        </div>
+      </ng-container>
+    </ng-container>
+
+    <!-- EMPTY ORDERS -->
+
+    <ng-template #emptyOrders>
+      <div class="empty-orders">
+        <i class="bi bi-receipt"></i>
+
+        <h2>No orders yet</h2>
+
+        <p>Your orders will appear here after checkout.</p>
+
+        <a routerLink="/customer/menu" class="primary-btn"> Explore Menu </a>
+      </div>
+    </ng-template>
+  </div>
+</div>

@@ -1,0 +1,327 @@
+<div class="home-page">
+
+  <div class="container">
+
+    <!-- HERO BANNER -->
+
+    <section
+      class="hero-section"
+      (mouseenter)="stopCarousel()"
+      (mouseleave)="startCarousel()">
+
+      <div
+        class="hero-slide"
+        *ngFor="let banner of banners; let i = index"
+        [class.active-slide]="currentSlide === i"
+        [attr.aria-hidden]="currentSlide !== i">
+
+        <img
+          [src]="banner.image"
+          [alt]="banner.title"
+          class="hero-image">
+
+        <div class="hero-overlay"></div>
+
+        <div class="hero-content">
+
+          <span class="hero-subtitle">
+            <i class="bi bi-stars"></i>
+            {{ banner.subtitle }}
+          </span>
+
+          <h1 class="hero-title">
+            {{ banner.title }}
+          </h1>
+
+          <p class="hero-description">
+            {{ banner.description }}
+          </p>
+
+          <a
+            routerLink="/customer/menu"
+            [queryParams]="banner.id === 3
+              ? { category: 'Desserts' } : {}"
+            [attr.tabindex]="currentSlide === i ? 0 : -1"
+            class="hero-button">
+
+            {{ banner.buttonText }}
+
+            <i class="bi bi-arrow-right"></i>
+
+          </a>
+
+        </div>
+
+      </div>
+
+      <!-- Previous Button -->
+
+      <button
+        class="slider-arrow previous"
+        aria-label="Previous slide"
+        (click)="previousSlide()">
+
+        <i class="bi bi-chevron-left"></i>
+
+      </button>
+
+      <!-- Next Button -->
+
+      <button
+        class="slider-arrow next"
+        aria-label="Next slide"
+        (click)="nextSlide()">
+
+        <i class="bi bi-chevron-right"></i>
+
+      </button>
+
+      <!-- Slider Indicators -->
+
+      <div class="slider-indicators">
+
+        <button
+          *ngFor="let banner of banners; let i = index"
+          class="indicator"
+          [class.active-indicator]="currentSlide === i"
+          [attr.aria-label]="'Go to slide ' + (i + 1)"
+          (click)="goToSlide(i)">
+        </button>
+
+      </div>
+
+    </section>
+
+    <!-- SEARCH SECTION -->
+
+    <section class="search-section">
+
+      <div class="search-wrapper">
+
+        <i class="bi bi-search search-icon"></i>
+
+        <input
+          type="text"
+          class="search-input"
+          placeholder="Search for dishes, beverages and more..."
+          aria-label="Search dishes"
+          [(ngModel)]="searchText">
+
+        <button
+          class="clear-button"
+          aria-label="Clear search"
+          *ngIf="searchText"
+          (click)="clearSearch()">
+
+          <i class="bi bi-x-circle-fill"></i>
+
+        </button>
+
+      </div>
+
+    </section>
+
+    <!-- FOOD CATEGORIES -->
+
+    <section class="category-section">
+
+      <div class="section-heading">
+
+        <div>
+
+          <span class="section-subtitle">
+            EXPLORE OUR MENU
+          </span>
+
+          <h2 class="category-title">
+            What's on your mind?
+          </h2>
+
+        </div>
+
+        <a
+          routerLink="/customer/menu"
+          class="view-all">
+
+          View All
+          <i class="bi bi-arrow-right"></i>
+
+        </a>
+
+      </div>
+
+      <div class="category-wrapper">
+
+        <button
+          class="category-card"
+          *ngFor="let category of categories"
+          [class.active-category]="
+            selectedCategory === category.name
+          "
+          [attr.aria-pressed]="
+            selectedCategory === category.name
+          "
+          (click)="selectCategory(category.name)">
+
+          <div class="category-icon">
+
+            <i class="bi" [ngClass]="category.icon"></i>
+
+          </div>
+
+          <span class="category-name">
+            {{ category.name }}
+          </span>
+
+        </button>
+
+      </div>
+
+    </section>
+
+
+    <!-- ==================================
+     FOOD MENU SECTION
+=================================== -->
+
+<section class="food-section">
+
+  <div class="section-heading">
+
+    <div>
+
+      <span class="section-subtitle">
+        FRESHLY PREPARED
+      </span>
+
+      <h2 class="category-title">
+        Explore Our Dishes
+      </h2>
+
+    </div>
+
+    <span class="food-count">
+      {{ filteredFoods.length }} items
+    </span>
+
+  </div>
+
+  <!-- FOOD TYPE FILTERS -->
+
+  <div class="food-filters">
+
+    <button
+      class="filter-button"
+      [class.active-filter]="foodType === 'All'"
+      (click)="selectFoodType('All')">
+
+      <i class="bi bi-grid"></i>
+      All
+
+    </button>
+
+    <button
+      class="filter-button"
+      [class.active-filter]="foodType === 'Veg'"
+      (click)="selectFoodType('Veg')">
+
+      <i class="bi bi-circle-fill veg-icon"></i>
+      Veg
+
+    </button>
+
+    <button
+      class="filter-button"
+      [class.active-filter]="foodType === 'Non-Veg'"
+      (click)="selectFoodType('Non-Veg')">
+
+      <i class="bi bi-circle-fill nonveg-icon"></i>
+      Non-Veg
+
+    </button>
+
+  </div>
+
+  <!-- DYNAMIC FOOD CARDS -->
+
+  <div
+    class="row g-4"
+    *ngIf="filteredFoods.length > 0; else noFood">
+
+    <div
+      class="col-12 col-sm-6 col-lg-4 col-xl-3"
+      *ngFor="let item of filteredFoods">
+
+      <app-food-card
+        [food]="item"
+        (addFood)="addToCart($event)">
+      </app-food-card>
+
+    </div>
+
+  </div>
+
+  <!-- EMPTY SEARCH RESULT -->
+
+  <ng-template #noFood>
+
+    <div class="no-food">
+
+      <i class="bi bi-search"></i>
+
+      <h4>No dishes found</h4>
+
+      <p>
+        Try searching for another dish or category.
+      </p>
+
+      <button
+        class="primary-btn"
+        (click)="resetFilters()">
+
+        Clear Filters
+
+      </button>
+
+    </div>
+
+  </ng-template>
+
+</section>
+
+<!-- CART SUCCESS MESSAGE -->
+
+<div
+  class="cart-toast"
+  role="status"
+  *ngIf="cartMessage">
+
+  <i class="bi bi-check-circle-fill"></i>
+
+  {{ cartMessage }}
+
+  <a routerLink="/customer/cart">
+    View Cart
+  </a>
+
+</div>
+
+    <!-- TEMPORARY FILTER TEST -->
+
+    <!-- <div class="mt-4">
+
+      <p>
+        Selected Category:
+        <strong>{{ selectedCategory }}</strong>
+      </p>
+
+      <p *ngIf="searchText">
+        Searching for:
+        <strong>{{ searchText }}</strong>
+      </p>
+
+    </div> -->
+
+  </div>
+
+</div>

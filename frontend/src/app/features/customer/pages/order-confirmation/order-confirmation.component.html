@@ -1,0 +1,269 @@
+<div class="confirmation-page">
+
+  <div class="container">
+
+    <!-- ERROR MESSAGE -->
+
+    <div
+      class="error-box"
+      *ngIf="errorMessage">
+
+      <i class="bi bi-exclamation-circle"></i>
+
+      <h3>{{ errorMessage }}</h3>
+
+      <a
+        routerLink="/customer/menu"
+        class="primary-btn">
+
+        Explore Menu
+
+      </a>
+
+    </div>
+
+    <!-- ORDER CONFIRMATION -->
+
+    <div
+      class="confirmation-card"
+      *ngIf="order">
+
+      <!-- SUCCESS ANIMATION -->
+
+      <div class="success-wrapper">
+
+        <div class="success-circle">
+
+          <i class="bi bi-check-lg"></i>
+
+        </div>
+
+      </div>
+
+      <!-- SUCCESS MESSAGE -->
+
+      <div class="confirmation-heading">
+
+        <h1>Order Placed Successfully!</h1>
+
+        <p>
+          Thank you, {{ order.customerName }}!
+        </p>
+
+        <p>
+          Your order is awaiting confirmation.
+        </p>
+
+      </div>
+
+      <!-- ORDER ID -->
+
+      <div class="order-id-box">
+
+        <span>Order ID</span>
+
+        <strong>{{ order.orderId }}</strong>
+
+      </div>
+
+      <!-- ORDER INFORMATION -->
+
+      <div class="order-information">
+
+        <div class="info-item">
+
+          <i class="bi bi-geo-alt-fill"></i>
+
+          <div>
+
+            <small>Table Number</small>
+
+            <h5>Table {{ order.tableNumber }}</h5>
+
+          </div>
+
+        </div>
+
+        <div class="info-item">
+
+          <i class="bi bi-clock-history"></i>
+
+          <div>
+
+            <small>Estimated Time</small>
+
+            <h5>{{ preparationTime }} mins</h5>
+
+          </div>
+
+        </div>
+
+        <div class="info-item">
+
+          <i class="bi bi-calendar-check"></i>
+
+          <div>
+
+            <small>Order Date</small>
+
+            <h5>
+              {{ order.orderDate | date:'dd MMM yyyy' }}
+            </h5>
+
+          </div>
+
+        </div>
+
+        <div class="info-item">
+
+          <i class="bi bi-clock"></i>
+
+          <div>
+
+            <small>Order Time</small>
+
+            <h5>
+              {{ order.orderDate | date:'hh:mm a' }}
+            </h5>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- ORDER SUMMARY -->
+
+      <div class="confirmation-summary">
+
+        <h4>Order Summary</h4>
+
+        <div
+          class="summary-item"
+          *ngFor="let item of order.items">
+
+          <img
+            [src]="item.food.image"
+            [alt]="item.food.name">
+
+          <div class="summary-details">
+
+            <h5>{{ item.food.name }}</h5>
+
+            <p>Quantity {{ item.quantity }}</p>
+
+            <small *ngIf="item.instructions">
+
+              {{ item.instructions }}
+
+            </small>
+
+          </div>
+
+          <strong>
+
+            {{ item.food.price * item.quantity
+              | currency:'INR':'symbol':'1.0-0' }}
+
+          </strong>
+
+        </div>
+
+      </div>
+
+      <!-- BILL SUMMARY -->
+
+      <div class="confirmation-bill">
+
+        <div class="bill-row">
+
+          <span>Subtotal</span>
+
+          <span>
+            {{ order.subtotal | currency:'INR' }}
+          </span>
+
+        </div>
+
+        <div
+          class="bill-row text-success"
+          *ngIf="order.discount > 0">
+
+          <span>Discount</span>
+
+          <span>
+            - {{ order.discount | currency:'INR' }}
+          </span>
+
+        </div>
+
+        <div class="bill-row">
+
+          <span>Demo Tax</span>
+
+          <span>
+            {{ order.tax | currency:'INR' }}
+          </span>
+
+        </div>
+
+        <div class="bill-total">
+
+          <span>Total Amount</span>
+
+          <strong>
+            {{ order.totalAmount | currency:'INR' }}
+          </strong>
+
+        </div>
+
+      </div>
+
+      <!-- PAYMENT STATUS -->
+
+      <div class="payment-status">
+
+        <span>Payment Status</span>
+
+        <span
+          class="payment-badge"
+          [class.paid]="order.paymentStatus === 'Paid'">
+
+          {{ order.paymentStatus }}
+
+        </span>
+
+      </div>
+
+      <!-- ACTION BUTTONS -->
+
+      <div class="confirmation-actions">
+
+        <a
+          routerLink="/customer/order-tracking"
+          [queryParams]="{ orderId: order.orderId }"
+          class="track-button">
+
+          <i class="bi bi-geo-alt"></i>
+
+          Track Order
+
+        </a>
+
+        <a
+          routerLink="/customer/menu"
+          class="order-more-button">
+
+          <i class="bi bi-plus-lg"></i>
+
+          Order More
+
+        </a>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>

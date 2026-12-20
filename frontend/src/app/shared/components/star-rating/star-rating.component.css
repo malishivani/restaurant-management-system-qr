@@ -1,0 +1,76 @@
+/* =====================================
+   STAR RATING
+===================================== */
+
+.rating-wrapper {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.stars-container {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.star-button {
+  background: transparent;
+  border: none;
+  padding: 3px;
+  color: #a9a9a9;
+  font-size: 28px;
+  line-height: 1;
+  transition: transform 0.2s ease;
+}
+
+.star-button:hover:not(:disabled) {
+  transform: scale(1.2);
+}
+
+.star-button.active-star {
+  color: #e8a317;
+}
+
+.star-button:disabled {
+  cursor: default;
+  opacity: 1;
+}
+
+.star-button:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+  border-radius: 5px;
+}
+
+.rating-label {
+  display: inline-block;
+  background-color: #fff4db;
+  color: #8a5700;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+@media (max-width: 576px) {
+
+  .star-button {
+    font-size: 25px;
+  }
+
+  .stars-container {
+    gap: 3px;
+  }
+
+  .rating-wrapper {
+    gap: 8px;
+  }
+
+  .rating-label {
+    font-size: 12px;
+    padding: 5px 10px;
+  }
+
+}

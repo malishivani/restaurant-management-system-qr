@@ -1,0 +1,404 @@
+<div class="cart-page">
+
+  <div class="container">
+
+    <!-- PAGE HEADER -->
+
+    <div class="cart-header">
+
+      <div>
+
+        <span class="cart-subtitle">
+          YOUR SELECTION
+        </span>
+
+        <h1 class="cart-title">
+
+          <i class="bi bi-bag"></i>
+
+          My Cart
+
+          <span class="item-count">
+            {{ cartService.cartCount$ | async }}
+          </span>
+
+        </h1>
+
+      </div>
+
+      <a
+        routerLink="/customer/menu"
+        class="add-more">
+
+        <i class="bi bi-plus-lg"></i>
+
+        Add More
+
+      </a>
+
+    </div>
+
+    <!-- TABLE INFORMATION -->
+
+    <div
+      class="table-info"
+      *ngIf="tableService.tableNumber$ | async as table">
+
+      <div class="table-icon">
+
+        <i class="bi bi-geo-alt-fill"></i>
+
+      </div>
+
+      <div>
+
+        <h5>Table {{ table }}</h5>
+
+        <p>Dine-in Order</p>
+
+      </div>
+
+    </div>
+
+    <!-- CART DATA -->
+
+    <ng-container
+      *ngIf="cartService.cartItems$ | async as cartItems">
+
+      <div
+        class="row g-4"
+        *ngIf="cartItems.length > 0; else emptyCart">
+
+        <!-- LEFT SIDE CART ITEMS -->
+
+        <div class="col-lg-8">
+
+          <div class="cart-items-wrapper">
+
+            <div class="items-heading">
+
+              <h4>Order Items</h4>
+
+              <button
+                class="clear-cart"
+                (click)="clearCart()">
+
+                <i class="bi bi-trash3"></i>
+
+                Clear Cart
+
+              </button>
+
+            </div>
+
+            <!-- SINGLE CART ITEM -->
+
+            <div
+              class="cart-item"
+              *ngFor="let item of cartItems; let i = index">
+
+              <div class="cart-item-content">
+
+                <!-- FOOD IMAGE -->
+
+                <img
+                  [src]="item.food.image"
+                  [alt]="item.food.name"
+                  class="cart-image">
+
+                <!-- FOOD DETAILS -->
+
+                <div class="cart-details">
+
+                  <div class="food-heading">
+
+                    <h5>
+
+                      <i
+                        class="bi bi-circle-fill"
+                        [ngClass]="item.food.isVeg
+                          ? 'text-success'
+                          : 'text-danger'">
+                      </i>
+
+                      {{ item.food.name }}
+
+                    </h5>
+
+                    <button
+                      class="remove-item"
+                      aria-label="Remove item"
+                      (click)="removeItem(i)">
+
+                      <i class="bi bi-x-lg"></i>
+
+                    </button>
+
+                  </div>
+
+                  <!-- UNIT PRICE -->
+
+                  <p class="unit-price">
+
+                    {{ item.food.price
+                      | currency:'INR':'symbol':'1.0-0' }}
+
+                    each
+
+                  </p>
+
+                  <!-- QUANTITY AND PRICE -->
+
+                  <div class="cart-actions">
+
+                    <div class="quantity-box">
+
+                      <button
+                        aria-label="Decrease quantity"
+                        [disabled]="item.quantity <= 1"
+                        (click)="decreaseQuantity(i)">
+
+                        <i class="bi bi-dash"></i>
+
+                      </button>
+
+                      <span>
+                        {{ item.quantity }}
+                      </span>
+
+                      <button
+                        aria-label="Increase quantity"
+                        (click)="increaseQuantity(i)">
+
+                        <i class="bi bi-plus"></i>
+
+                      </button>
+
+                    </div>
+
+                    <span class="item-total">
+
+                      {{ getItemTotal(item)
+                        | currency:'INR':'symbol':'1.0-0' }}
+
+                    </span>
+
+                  </div>
+
+                </div>
+
+              </div>
+
+              <!-- COOKING INSTRUCTIONS -->
+
+              <div class="instruction-wrapper">
+
+                <div
+                  class="saved-instruction"
+                  *ngIf="item.instructions">
+
+                  <i class="bi bi-chat-left-text"></i>
+
+                  {{ item.instructions }}
+
+                </div>
+
+                <button
+                  class="instruction-button"
+                  *ngIf="editingIndex !== i"
+                  (click)="editInstructions(i, item)">
+
+                  <i class="bi bi-pencil"></i>
+
+                  {{ item.instructions
+                    ? 'Edit Instructions'
+                    : 'Add Instructions' }}
+
+                </button>
+
+                <!-- EDIT INSTRUCTIONS -->
+
+                <div
+                  class="edit-instruction"
+                  *ngIf="editingIndex === i">
+
+                  <textarea
+                    rows="2"
+                    maxlength="200"
+                    aria-label="Cooking instructions"
+                    placeholder="Less spicy, no onion..."
+                    [(ngModel)]="instructionText">
+                  </textarea>
+
+                  <div class="instruction-actions">
+
+                    <button
+                      class="cancel-button"
+                      (click)="cancelEdit()">
+
+                      Cancel
+
+                    </button>
+
+                    <button
+                      class="save-button"
+                      (click)="saveInstructions(i)">
+
+                      Save
+
+                    </button>
+
+                  </div>
+
+                </div>
+
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- RIGHT SIDE BILL SUMMARY -->
+
+        <div class="col-lg-4">
+
+          <div class="bill-card">
+
+            <h4>
+
+              <i class="bi bi-receipt"></i>
+
+              Bill Details
+
+            </h4>
+
+            <!-- INDIVIDUAL ITEMS -->
+
+            <div
+              class="bill-row"
+              *ngFor="let item of cartItems">
+
+              <span>
+
+                {{ item.food.name }}
+
+                × {{ item.quantity }}
+
+              </span>
+
+              <span>
+
+                {{ getItemTotal(item)
+                  | currency:'INR':'symbol':'1.0-0' }}
+
+              </span>
+
+            </div>
+
+            <div class="bill-divider"></div>
+
+            <!-- SUBTOTAL -->
+
+            <div class="bill-row">
+
+              <span>Item Total</span>
+
+              <span>
+
+                {{ cartService.getCartTotal()
+                  | currency:'INR':'symbol':'1.0-0' }}
+
+              </span>
+
+            </div>
+
+            <!-- TOTAL -->
+
+            <div class="bill-total">
+
+              <span>Subtotal</span>
+
+              <span>
+
+                {{ cartService.getCartTotal()
+                  | currency:'INR':'symbol':'1.0-0' }}
+
+              </span>
+
+            </div>
+
+            <!-- ERROR MESSAGE -->
+
+            <div
+              class="alert alert-warning mt-3"
+              *ngIf="errorMessage">
+
+              {{ errorMessage }}
+
+            </div>
+
+            <!-- CHECKOUT BUTTON -->
+
+            <button
+              class="checkout-button"
+              (click)="proceedToCheckout()">
+
+              <span>Proceed to Checkout</span>
+
+              <i class="bi bi-arrow-right"></i>
+
+            </button>
+
+            <p class="checkout-note">
+
+              <i class="bi bi-info-circle"></i>
+
+              Review your order before placing it.
+
+            </p>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </ng-container>
+
+    <!-- EMPTY CART -->
+
+    <ng-template #emptyCart>
+
+      <div class="empty-cart">
+
+        <div class="empty-cart-icon">
+
+          <i class="bi bi-bag-x"></i>
+
+        </div>
+
+        <h2>Your cart is empty</h2>
+
+        <p>
+          Explore our menu and add your favourite dishes.
+        </p>
+
+        <a
+          routerLink="/customer/menu"
+          class="primary-btn">
+
+          <i class="bi bi-book"></i>
+
+          Explore Menu
+
+        </a>
+
+      </div>
+
+    </ng-template>
+
+  </div>
+
+</div>

@@ -1,0 +1,550 @@
+<div class="payment-page">
+
+  <div class="container">
+
+    <!-- ERROR MESSAGE -->
+
+    <div
+      class="error-card"
+      *ngIf="errorMessage">
+
+      <i class="bi bi-exclamation-circle"></i>
+
+      <h3>{{ errorMessage }}</h3>
+
+      <a
+        routerLink="/customer/order-tracking"
+        class="primary-btn">
+
+        My Orders
+
+      </a>
+
+    </div>
+
+    <ng-container *ngIf="order && !errorMessage">
+
+      <!-- PAYMENT HEADER -->
+
+      <div class="payment-header no-print">
+
+        <a
+          routerLink="/customer/order-tracking"
+          class="back-button">
+
+          <i class="bi bi-arrow-left"></i>
+
+          Back to Orders
+
+        </a>
+
+        <h1>Payment</h1>
+
+        <p>Review your bill and select a payment method.</p>
+
+      </div>
+
+      <!-- SUCCESS MESSAGE -->
+
+      <div
+        class="payment-success no-print"
+        *ngIf="paymentSuccess">
+
+        <div class="success-icon">
+
+          <i class="bi bi-check-lg"></i>
+
+        </div>
+
+        <h2>
+
+          {{ order.paymentStatus === 'Demo Paid'
+            ? 'Demo Payment Successful!'
+            : 'Payment Successful!' }}
+
+        </h2>
+
+        <h3>
+
+          {{ order.totalAmount | currency:'INR' }}
+
+        </h3>
+
+        <p *ngIf="order.paymentStatus === 'Demo Paid'">
+
+          This was a simulated payment.
+          No money was transferred.
+
+        </p>
+
+        <p>Thank you for dining with us!</p>
+
+      </div>
+
+      <div class="row g-4">
+
+        <!-- BILL SECTION -->
+
+        <div
+          class="bill-column"
+          [ngClass]="paymentSuccess
+            ? 'col-lg-8 mx-auto'
+            : 'col-lg-7'">
+
+          <div class="receipt-card">
+
+            <!-- RESTAURANT DETAILS -->
+
+            <div class="restaurant-details">
+
+              <i class="bi bi-shop-window"></i>
+
+              <h2>Saffron Kitchen</h2>
+
+              <p>Dine-in Bill</p>
+
+              <small>Development Demo</small>
+
+            </div>
+
+            <!-- CUSTOMER INFORMATION -->
+
+            <div class="customer-details">
+
+              <div class="detail-row">
+
+                <span>Order ID</span>
+
+                <strong>{{ order.orderId }}</strong>
+
+              </div>
+
+              <div class="detail-row">
+
+                <span>Customer</span>
+
+                <strong>{{ order.customerName }}</strong>
+
+              </div>
+
+              <div class="detail-row">
+
+                <span>Table Number</span>
+
+                <strong>Table {{ order.tableNumber }}</strong>
+
+              </div>
+
+              <div class="detail-row">
+
+                <span>Date</span>
+
+                <strong>
+
+                  {{ order.orderDate
+                    | date:'dd MMM yyyy, hh:mm a' }}
+
+                </strong>
+
+              </div>
+
+            </div>
+
+            <!-- FOOD ITEMS -->
+
+            <div class="table-responsive">
+
+              <table class="table bill-table">
+
+                <thead>
+
+                  <tr>
+
+                    <th>Item</th>
+
+                    <th>Qty</th>
+
+                    <th>Price</th>
+
+                    <th class="text-end">Amount</th>
+
+                  </tr>
+
+                </thead>
+
+                <tbody>
+
+                  <tr *ngFor="let item of order.items">
+
+                    <td>{{ item.food.name }}</td>
+
+                    <td>{{ item.quantity }}</td>
+
+                    <td>
+
+                      {{ item.food.price
+                        | currency:'INR':'symbol':'1.0-0' }}
+
+                    </td>
+
+                    <td class="text-end">
+
+                      {{ item.food.price * item.quantity
+                        | currency:'INR':'symbol':'1.0-0' }}
+
+                    </td>
+
+                  </tr>
+
+                </tbody>
+
+              </table>
+
+            </div>
+
+            <!-- FINAL BILL -->
+
+            <div class="bill-summary">
+
+              <div class="detail-row">
+
+                <span>Subtotal</span>
+
+                <span>
+
+                  {{ order.subtotal | currency:'INR' }}
+
+                </span>
+
+              </div>
+
+              <div
+                class="detail-row text-success"
+                *ngIf="order.discount > 0">
+
+                <span>Discount</span>
+
+                <span>
+
+                  - {{ order.discount | currency:'INR' }}
+
+                </span>
+
+              </div>
+
+              <div class="detail-row">
+
+                <span>Demo Tax</span>
+
+                <span>
+
+                  {{ order.tax | currency:'INR' }}
+
+                </span>
+
+              </div>
+
+              <div class="grand-total">
+
+                <span>Grand Total</span>
+
+                <strong>
+
+                  {{ order.totalAmount | currency:'INR' }}
+
+                </strong>
+
+              </div>
+
+            </div>
+
+            <!-- PAYMENT DETAILS -->
+
+            <div class="payment-information">
+
+              <div class="detail-row">
+
+                <span>Payment Status</span>
+
+                <strong
+                  [class.text-success]="paymentSuccess">
+
+                  {{ order.paymentStatus }}
+
+                </strong>
+
+              </div>
+
+              <div
+                class="detail-row"
+                *ngIf="order.paymentMethod">
+
+                <span>Method</span>
+
+                <strong>{{ order.paymentMethod }}</strong>
+
+              </div>
+
+              <div
+                class="detail-row"
+                *ngIf="order.transactionId">
+
+                <span>Transaction ID</span>
+
+                <strong>{{ order.transactionId }}</strong>
+
+              </div>
+
+              <div
+                class="detail-row"
+                *ngIf="order.paymentDate">
+
+                <span>Payment Date</span>
+
+                <strong>
+
+                  {{ order.paymentDate
+                    | date:'dd MMM yyyy, hh:mm a' }}
+
+                </strong>
+
+              </div>
+
+            </div>
+
+            <div class="receipt-footer">
+
+              <p>Thank you for visiting Saffron Kitchen!</p>
+
+              <small>
+                Demo bill for development purposes only.
+              </small>
+
+            </div>
+
+            <!-- PRINT BUTTON -->
+
+            <button
+              class="print-button no-print"
+              (click)="printBill()">
+
+              <i class="bi bi-printer"></i>
+
+              Print / Download Bill
+
+            </button>
+
+          </div>
+
+        </div>
+
+        <!-- PAYMENT METHODS -->
+
+        <div
+          class="col-lg-5 no-print"
+          *ngIf="!paymentSuccess">
+
+          <div class="payment-method-card">
+
+            <h3>Payment Method</h3>
+
+            <p class="demo-note">
+
+              Demo mode — No real payment is collected.
+
+            </p>
+
+            <!-- UPI -->
+
+            <button
+              class="method-option"
+              [class.selected-method]="selectedMethod === 'UPI'"
+              [attr.aria-pressed]="selectedMethod === 'UPI'"
+              [disabled]="isProcessing"
+              (click)="selectPaymentMethod('UPI')">
+
+              <div class="method-icon">
+
+                <i class="bi bi-qr-code"></i>
+
+              </div>
+
+              <div class="method-details">
+
+                <h5>UPI</h5>
+
+                <small>Simulate UPI payment</small>
+
+              </div>
+
+              <i
+                class="bi"
+                [ngClass]="selectedMethod === 'UPI'
+                  ? 'bi-check-circle-fill'
+                  : 'bi-circle'">
+              </i>
+
+            </button>
+
+            <!-- CARD -->
+
+            <button
+              class="method-option"
+              [class.selected-method]="selectedMethod === 'Card'"
+              [attr.aria-pressed]="selectedMethod === 'Card'"
+              [disabled]="isProcessing"
+              (click)="selectPaymentMethod('Card')">
+
+              <div class="method-icon">
+
+                <i class="bi bi-credit-card"></i>
+
+              </div>
+
+              <div class="method-details">
+
+                <h5>Debit / Credit Card</h5>
+
+                <small>Simulate card payment</small>
+
+              </div>
+
+              <i
+                class="bi"
+                [ngClass]="selectedMethod === 'Card'
+                  ? 'bi-check-circle-fill'
+                  : 'bi-circle'">
+              </i>
+
+            </button>
+
+            <!-- CASH -->
+
+            <button
+              class="method-option"
+              [class.selected-method]="selectedMethod === 'Cash'"
+              [attr.aria-pressed]="selectedMethod === 'Cash'"
+              [disabled]="isProcessing"
+              (click)="selectPaymentMethod('Cash')">
+
+              <div class="method-icon">
+
+                <i class="bi bi-cash-stack"></i>
+
+              </div>
+
+              <div class="method-details">
+
+                <h5>Cash</h5>
+
+                <small>Pay at the restaurant counter</small>
+
+              </div>
+
+              <i
+                class="bi"
+                [ngClass]="selectedMethod === 'Cash'
+                  ? 'bi-check-circle-fill'
+                  : 'bi-circle'">
+              </i>
+
+            </button>
+
+            <!-- CASH MESSAGE -->
+
+            <div
+              class="alert alert-info"
+              *ngIf="cashSelected">
+
+              Please pay at the restaurant counter.
+              Your payment is pending staff confirmation.
+
+            </div>
+
+            <!-- ERROR -->
+
+            <div
+              class="alert alert-danger"
+              *ngIf="paymentError">
+
+              {{ paymentError }}
+
+            </div>
+
+            <!-- PAYMENT BUTTON -->
+
+            <button
+              class="pay-button"
+              [disabled]="isProcessing"
+              (click)="makePayment()">
+
+              <ng-container *ngIf="!isProcessing">
+
+                <span>
+
+                  {{ selectedMethod === 'Cash'
+                    ? 'Pay at Counter'
+                    : 'Simulate Payment' }}
+
+                </span>
+
+                <span>
+
+                  {{ order.totalAmount | currency:'INR' }}
+
+                </span>
+
+              </ng-container>
+
+              <ng-container *ngIf="isProcessing">
+
+                <span
+                  class="spinner-border spinner-border-sm">
+                </span>
+
+                Processing...
+
+              </ng-container>
+
+            </button>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- AFTER PAYMENT -->
+
+      <div
+        class="payment-actions no-print"
+        *ngIf="paymentSuccess">
+
+        <a
+          routerLink="/customer/feedback"
+          [queryParams]="{ orderId: order.orderId }"
+          class="primary-btn">
+
+          <i class="bi bi-star"></i>
+
+          Feedback
+
+        </a>
+
+        <a
+          routerLink="/customer/home"
+          class="secondary-btn">
+
+          <i class="bi bi-house"></i>
+
+          Back to Home
+
+        </a>
+
+      </div>
+
+    </ng-container>
+
+  </div>
+
+</div>

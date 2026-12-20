@@ -1,0 +1,30 @@
+<nav class="bottom-navbar" aria-label="Customer navigation">
+  <div class="bottom-nav-wrapper">
+    <a
+      *ngFor="let item of navItems"
+      [routerLink]="item.route"
+      routerLinkActive="active-nav"
+      ariaCurrentWhenActive="page"
+      class="bottom-nav-item"
+    >
+      <div class="nav-icon">
+        <i class="bi" [ngClass]="item.icon"></i>
+
+        <!-- Dynamic Cart Count -->
+
+        <ng-container *ngIf="item.name === 'Cart'">
+          <span
+            class="bottom-cart-count"
+            *ngIf="cartService.cartCount$ | async as count"
+          >
+            {{ count }}
+          </span>
+        </ng-container>
+      </div>
+
+      <span class="nav-label">
+        {{ item.name }}
+      </span>
+    </a>
+  </div>
+</nav>

@@ -1,0 +1,536 @@
+/* =====================================
+   DISH DETAILS PAGE
+===================================== */
+
+.dish-page {
+  background-color: var(--background);
+  padding: 30px 0 80px;
+  min-height: 100vh;
+}
+
+.back-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  border: none;
+  background: transparent;
+  color: var(--primary);
+  font-size: 16px;
+  font-weight: 600;
+  padding: 0;
+  margin-bottom: 25px;
+  transition: var(--transition);
+}
+
+.back-button:hover {
+  color: var(--secondary-dark);
+  transform: translateX(-4px);
+}
+
+.dish-card {
+  background-color: var(--white);
+  border-radius: 28px;
+  overflow: hidden;
+  box-shadow: var(--card-shadow);
+  border: 1px solid var(--border-color);
+}
+
+/* =====================================
+   DISH IMAGE
+===================================== */
+
+.dish-image-wrapper {
+  position: relative;
+  height: 100%;
+  min-height: 500px;
+  overflow: hidden;
+  background-color: #eeeeee;
+}
+
+.dish-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s ease;
+}
+
+.dish-image:hover {
+  transform: scale(1.05);
+}
+
+.bestseller-badge {
+  position: absolute;
+  top: 25px;
+  left: 25px;
+  background-color: var(--secondary-dark);
+  color: var(--white);
+  padding: 9px 18px;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 30px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.image-rating {
+  position: absolute;
+  right: 25px;
+  bottom: 25px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background-color: var(--white);
+  border-radius: 15px;
+  padding: 10px 18px;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.image-rating i {
+  color: var(--rating);
+}
+
+/* =====================================
+   DISH INFORMATION
+===================================== */
+
+.dish-content {
+  padding: 40px;
+}
+
+.dish-category {
+  color: var(--secondary-dark);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 15px;
+}
+
+.dish-meta {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.food-type {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.food-type i {
+  font-size: 12px;
+}
+
+.veg {
+  color: #15803d;
+}
+
+.non-veg {
+  color: #c62828;
+}
+
+.preparation-time {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 14px;
+  color: var(--text-light);
+}
+
+.dish-name {
+  font-family: Georgia, serif;
+  font-size: 39px;
+  font-weight: 700;
+  color: var(--primary);
+  margin-bottom: 12px;
+}
+
+.dish-price {
+  color: var(--secondary-dark);
+  font-size: 30px;
+  font-weight: 700;
+  margin-bottom: 15px;
+}
+
+.dish-description {
+  color: var(--text-light);
+  font-size: 16px;
+  line-height: 1.7;
+  margin-bottom: 25px;
+}
+
+/* =====================================
+   INGREDIENTS
+===================================== */
+
+.ingredients-section {
+  margin-bottom: 25px;
+}
+
+.ingredients-section h5 {
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 15px;
+}
+
+.ingredients-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.ingredient {
+  background-color: #eef5ee;
+  color: var(--primary);
+  padding: 8px 15px;
+  border-radius: 30px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* =====================================
+   ALLERGY INFORMATION
+===================================== */
+
+.allergy-box {
+  background-color: #fff7e8;
+  border: 1px solid #f2d7a6;
+  border-left: 4px solid #e5a12c;
+  padding: 18px;
+  border-radius: 14px;
+  margin-bottom: 25px;
+}
+
+.allergy-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.allergy-heading i {
+  color: #b77913;
+  font-size: 19px;
+}
+
+.allergy-heading h5 {
+  font-size: 16px;
+  font-weight: 700;
+  color: #875311;
+  margin: 0;
+}
+
+.allergy-box p {
+  font-size: 14px;
+  color: #75470c;
+  margin-bottom: 6px;
+}
+
+.allergy-box small {
+  display: block;
+  color: #80591e;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* =====================================
+   SPECIAL INSTRUCTIONS
+===================================== */
+
+.instruction-section {
+  margin-bottom: 25px;
+}
+
+.instruction-section label {
+  display: block;
+  margin-bottom: 10px;
+  color: var(--primary);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.instruction-section label span {
+  font-size: 13px;
+  color: var(--text-light);
+  font-weight: 400;
+}
+
+.instruction-section textarea {
+  width: 100%;
+  border: 1px solid var(--border-color);
+  background-color: var(--background);
+  border-radius: 12px;
+  padding: 14px;
+  outline: none;
+  resize: vertical;
+  font-size: 15px;
+  transition: var(--transition);
+}
+
+.instruction-section textarea:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(22, 61, 50, 0.08);
+}
+
+.character-count {
+  text-align: right;
+  color: var(--text-light);
+  font-size: 12px;
+  margin-top: 5px;
+}
+
+/* =====================================
+   QUANTITY
+===================================== */
+
+.quantity-section {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+.quantity-section h5 {
+  font-size: 17px;
+  color: var(--primary);
+  font-weight: 600;
+  margin: 0;
+}
+
+.quantity-control {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  background-color: var(--background);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 5px;
+}
+
+.quantity-control button {
+  height: 38px;
+  width: 38px;
+  border: none;
+  background-color: var(--white);
+  color: var(--primary);
+  border-radius: 9px;
+  font-size: 17px;
+  transition: var(--transition);
+}
+
+.quantity-control button:hover:not(:disabled) {
+  background-color: var(--primary);
+  color: var(--white);
+}
+
+.quantity-control button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.quantity-control span {
+  font-size: 18px;
+  font-weight: 700;
+  min-width: 22px;
+  text-align: center;
+}
+
+/* =====================================
+   TOTAL AMOUNT
+===================================== */
+
+.total-section {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 0;
+  border-top: 1px dashed var(--border-color);
+}
+
+.total-section span {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--text-dark);
+}
+
+.total-section h3 {
+  margin: 0;
+  font-weight: 700;
+  color: var(--primary);
+  font-size: 27px;
+}
+
+/* =====================================
+   ADD TO CART
+===================================== */
+
+.add-cart-button {
+  width: 100%;
+  background-color: var(--primary);
+  color: var(--white);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 17px 24px;
+  border: none;
+  border-radius: 15px;
+  font-size: 17px;
+  font-weight: 600;
+  transition: var(--transition);
+}
+
+.add-cart-button span {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.add-cart-button:hover:not(:disabled) {
+  background-color: var(--primary-dark);
+  transform: translateY(-3px);
+}
+
+.add-cart-button:disabled {
+  background-color: #767676;
+  cursor: not-allowed;
+}
+
+/* =====================================
+   ERROR MESSAGE
+===================================== */
+
+.error-box {
+  background-color: var(--white);
+  border-radius: 20px;
+  padding: 60px 20px;
+  text-align: center;
+}
+
+.error-box i {
+  font-size: 55px;
+  color: var(--danger);
+}
+
+.error-box h3 {
+  margin: 20px 0;
+  color: var(--primary);
+}
+
+/* =====================================
+   TABLET RESPONSIVE
+===================================== */
+
+@media (max-width: 991px) {
+
+  .dish-image-wrapper {
+    min-height: 380px;
+    height: 380px;
+  }
+
+  .dish-content {
+    padding: 30px;
+  }
+
+  .dish-name {
+    font-size: 34px;
+  }
+
+}
+
+/* =====================================
+   MOBILE RESPONSIVE
+===================================== */
+
+@media (max-width: 576px) {
+
+  .dish-page {
+    padding: 15px 0 60px;
+  }
+
+  .back-button {
+    font-size: 14px;
+    margin-bottom: 15px;
+  }
+
+  .dish-card {
+    border-radius: 20px;
+  }
+
+  .dish-image-wrapper {
+    min-height: 260px;
+    height: 260px;
+  }
+
+  .dish-content {
+    padding: 20px 16px;
+  }
+
+  .dish-name {
+    font-size: 28px;
+  }
+
+  .dish-price {
+    font-size: 24px;
+  }
+
+  .dish-description {
+    font-size: 14px;
+  }
+
+  .dish-meta {
+    gap: 15px;
+  }
+
+  .food-type,
+  .preparation-time {
+    font-size: 13px;
+  }
+
+  .ingredient {
+    padding: 7px 12px;
+    font-size: 12px;
+  }
+
+  .bestseller-badge {
+    top: 15px;
+    left: 15px;
+    font-size: 12px;
+  }
+
+  .image-rating {
+    bottom: 15px;
+    right: 15px;
+    font-size: 14px;
+  }
+
+  .allergy-box {
+    padding: 14px;
+  }
+
+  .quantity-control {
+    gap: 12px;
+  }
+
+  .total-section h3 {
+    font-size: 23px;
+  }
+
+  .add-cart-button {
+    padding: 15px 18px;
+    font-size: 15px;
+  }
+
+}

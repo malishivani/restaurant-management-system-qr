@@ -1,0 +1,304 @@
+<div class="feedback-page">
+
+  <div class="container">
+
+    <!-- ERROR MESSAGE -->
+
+    <div
+      class="error-card"
+      *ngIf="errorMessage">
+
+      <i class="bi bi-exclamation-circle"></i>
+
+      <h3>{{ errorMessage }}</h3>
+
+      <a
+        routerLink="/customer/order-tracking"
+        class="primary-btn">
+
+        My Orders
+
+      </a>
+
+    </div>
+
+    <!-- SUCCESS MESSAGE -->
+
+    <div
+      class="success-card"
+      *ngIf="isSubmitted">
+
+      <div class="success-icon">
+
+        <i class="bi bi-heart-fill"></i>
+
+      </div>
+
+      <h2>Thank You!</h2>
+
+      <p>
+        Your feedback has been saved successfully.
+      </p>
+
+      <p>
+        We appreciate you taking the time
+        to share your dining experience.
+      </p>
+
+      <div class="success-actions">
+
+        <a
+          routerLink="/customer/home"
+          class="primary-btn">
+
+          Back to Home
+
+        </a>
+
+        <a
+          routerLink="/customer/payment"
+          [queryParams]="{ orderId: order?.orderId }"
+          class="secondary-btn"
+          *ngIf="order?.paymentStatus === 'Pending'">
+
+          Pay Bill
+
+        </a>
+
+      </div>
+
+    </div>
+
+    <!-- FEEDBACK FORM -->
+
+    <div
+      class="feedback-wrapper"
+      *ngIf="order && !isSubmitted && !errorMessage">
+
+      <!-- HEADING -->
+
+      <div class="feedback-header">
+
+        <span>YOUR OPINION MATTERS</span>
+
+        <h1>
+
+          {{ alreadySubmitted
+            ? 'Your Feedback'
+            : 'How was your meal?' }}
+
+        </h1>
+
+        <p>
+          Share your experience with us.
+        </p>
+
+      </div>
+
+      <!-- ORDER DETAILS -->
+
+      <div class="order-info">
+
+        <div>
+
+          <small>Order ID</small>
+
+          <h5>{{ order.orderId }}</h5>
+
+        </div>
+
+        <div class="text-end">
+
+          <small>Table Number</small>
+
+          <h5>Table {{ order.tableNumber }}</h5>
+
+        </div>
+
+      </div>
+
+      <!-- ALREADY SUBMITTED -->
+
+      <div
+        class="alert alert-success"
+        *ngIf="alreadySubmitted">
+
+        <i class="bi bi-check-circle-fill"></i>
+
+        You have already submitted your feedback.
+
+      </div>
+
+      <!-- INDIVIDUAL FOOD RATINGS -->
+
+      <div class="section-heading">
+
+        <h3>Rate Your Dishes</h3>
+
+        <p>
+          Tell us what you liked about each dish.
+        </p>
+
+      </div>
+
+      <div
+        class="dish-feedback-card"
+        *ngFor="let dish of dishFeedback; let i = index">
+
+        <div class="dish-information">
+
+          <img
+            [src]="getFoodImage(dish.foodId)"
+            [alt]="dish.foodName"
+            class="dish-image">
+
+          <div class="dish-details">
+
+            <h4>{{ dish.foodName }}</h4>
+
+            <app-star-rating
+              [(rating)]="dish.rating"
+              [readonly]="alreadySubmitted">
+            </app-star-rating>
+
+          </div>
+
+        </div>
+
+        <!-- DISH COMMENT -->
+
+        <div class="comment-section">
+
+          <label [for]="'dish-comment-' + i">
+
+            Your comments
+
+            <span>(Optional)</span>
+
+          </label>
+
+          <textarea
+            [id]="'dish-comment-' + i"
+            rows="3"
+            maxlength="250"
+            [(ngModel)]="dish.comment"
+            [readonly]="alreadySubmitted"
+            placeholder="Tell us about the taste, quality or presentation...">
+          </textarea>
+
+          <div
+            class="character-count"
+            *ngIf="!alreadySubmitted">
+
+            {{ dish.comment.length }}/250
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- OVERALL EXPERIENCE -->
+
+      <div class="overall-card">
+
+        <div class="overall-icon">
+
+          <i class="bi bi-emoji-smile"></i>
+
+        </div>
+
+        <h3>Overall Dining Experience</h3>
+
+        <p>
+          How would you rate our food, service
+          and restaurant experience?
+        </p>
+
+        <div class="overall-stars">
+
+          <app-star-rating
+            [(rating)]="overallRating"
+            [readonly]="alreadySubmitted">
+          </app-star-rating>
+
+        </div>
+
+        <div class="comment-section">
+
+          <label for="overallComment">
+
+            Additional Feedback
+
+            <span>(Optional)</span>
+
+          </label>
+
+          <textarea
+            id="overallComment"
+            rows="4"
+            maxlength="500"
+            [(ngModel)]="overallComment"
+            [readonly]="alreadySubmitted"
+            placeholder="What could we improve?">
+          </textarea>
+
+          <div
+            class="character-count"
+            *ngIf="!alreadySubmitted">
+
+            {{ overallComment.length }}/500
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- VALIDATION MESSAGE -->
+
+      <div
+        class="alert alert-warning"
+        role="alert"
+        *ngIf="validationMessage">
+
+        <i class="bi bi-exclamation-triangle"></i>
+
+        {{ validationMessage }}
+
+      </div>
+
+      <!-- SUBMIT BUTTON -->
+
+      <button
+        class="submit-feedback"
+        *ngIf="!alreadySubmitted"
+        (click)="submitFeedback()">
+
+        <span>
+
+          Submit Feedback
+
+        </span>
+
+        <i class="bi bi-send"></i>
+
+      </button>
+
+      <!-- BACK BUTTON -->
+
+      <a
+        routerLink="/customer/order-tracking"
+        class="back-orders">
+
+        <i class="bi bi-arrow-left"></i>
+
+        Back to My Orders
+
+      </a>
+
+    </div>
+
+  </div>
+
+</div>

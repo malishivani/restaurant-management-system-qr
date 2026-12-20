@@ -1,0 +1,17 @@
+:host {
+  display: block;
+}
+
+.customer-main {
+  min-height: calc(100vh - 82px);
+}
+
+@media (max-width: 768px) {
+
+  .customer-main {
+    padding-bottom: calc(
+      85px + env(safe-area-inset-bottom)
+    );
+  }
+
+}

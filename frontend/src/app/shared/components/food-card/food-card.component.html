@@ -1,0 +1,132 @@
+<div class="food-card">
+
+  <!-- Food Image -->
+
+  <div class="food-image-wrapper">
+
+    <a [routerLink]="['/customer/dish', food.id]">
+
+      <img
+        [src]="food.image"
+        [alt]="food.name"
+        class="food-image"
+        loading="lazy">
+
+    </a>
+
+    <!-- Popular Badge -->
+
+    <span
+      class="popular-badge"
+      *ngIf="food.isPopular">
+
+      <i class="bi bi-fire"></i>
+      Bestseller
+
+    </span>
+
+    <!-- Rating -->
+
+    <div class="rating-badge">
+
+      <i class="bi bi-star-fill"></i>
+
+      {{ food.rating }}
+
+    </div>
+
+  </div>
+
+  <!-- Food Information -->
+
+  <div class="food-content">
+
+    <!-- Veg / Non Veg -->
+
+    <div class="food-top">
+
+      <div
+        class="food-type"
+        [ngClass]="food.isVeg ? 'veg' : 'non-veg'">
+
+        <span class="food-dot"></span>
+
+      </div>
+
+      <span class="food-type-label">
+        {{ food.isVeg ? 'Veg' : 'Non-Veg' }}
+      </span>
+
+      <span class="preparation-time">
+
+        <i class="bi bi-clock"></i>
+
+        {{ food.preparationTime }} min
+
+      </span>
+
+    </div>
+
+    <!-- Food Name -->
+
+    <h3 class="food-name">
+
+      <a [routerLink]="['/customer/dish', food.id]">
+        {{ food.name }}
+      </a>
+
+    </h3>
+
+    <!-- Description -->
+
+    <p class="food-description">
+      {{ food.description }}
+    </p>
+
+    <!-- Allergy Information -->
+
+    <div class="allergy-info">
+
+      <i class="bi bi-exclamation-circle"></i>
+
+      <span *ngIf="food.allergens.length > 0">
+        Contains {{ food.allergens.join(', ') }}
+      </span>
+
+      <span *ngIf="food.allergens.length === 0">
+        Ask staff about allergens
+      </span>
+
+    </div>
+
+    <!-- Price and Add Button -->
+
+    <div class="food-bottom">
+
+      <span class="food-price">
+
+        {{ food.price | currency:'INR':'symbol':'1.0-0' }}
+
+      </span>
+
+      <button
+        class="add-button"
+        [disabled]="!food.isAvailable"
+        (click)="addToCart()">
+
+        <ng-container *ngIf="food.isAvailable">
+          <i class="bi bi-plus-lg"></i>
+          ADD
+        </ng-container>
+
+        <ng-container *ngIf="!food.isAvailable">
+          Sold Out
+        </ng-container>
+
+      </button>
+
+    </div>
+
+  </div>
+
+</div>

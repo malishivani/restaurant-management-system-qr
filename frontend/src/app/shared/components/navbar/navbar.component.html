@@ -1,0 +1,80 @@
+<header class="restaurant-navbar">
+
+  <div class="container">
+
+    <div class="navbar-wrapper">
+
+      <!-- Restaurant Logo -->
+
+      <a
+        class="restaurant-brand"
+        routerLink="/customer/home">
+
+        <div class="logo-icon">
+          <i class="bi bi-shop-window"></i>
+        </div>
+
+        <div class="brand-content">
+          <h2>{{ restaurantName }}</h2>
+          <span>Fresh food, happy mood</span>
+        </div>
+
+      </a>
+
+      <!-- Right Side -->
+
+      <div class="navbar-actions">
+
+        <!-- Table Number -->
+
+        <div class="table-badge">
+
+          <i class="bi bi-geo-alt-fill"></i>
+
+          <span
+            *ngIf="tableService.tableNumber$ | async as table;
+                   else noTable">
+            Table {{ table }}
+          </span>
+
+          <ng-template #noTable>
+            <span>Scan QR</span>
+          </ng-template>
+
+        </div>
+
+        <!-- Order Tracking -->
+
+        <a
+          class="action-button order-button"
+          routerLink="/customer/order-tracking"
+          routerLinkActive="active-link"
+          aria-label="Track order">
+
+          <i class="bi bi-receipt"></i>
+
+        </a>
+
+        <!-- Shopping Cart -->
+
+        <a
+          class="action-button cart-button"
+          routerLink="/customer/cart"
+          routerLinkActive="active-link"
+          aria-label="Shopping cart">
+
+          <i class="bi bi-bag"></i>
+
+          <span class="cart-count">
+            {{ cartService.cartCount$ | async }}
+          </span>
+
+        </a>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</header>

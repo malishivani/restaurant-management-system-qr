@@ -1,0 +1,41 @@
+<div class="rating-wrapper">
+
+  <div
+    class="stars-container"
+    (mouseleave)="onLeave()">
+
+    <button
+      type="button"
+      class="star-button"
+      *ngFor="let star of stars"
+      [disabled]="readonly"
+      [class.active-star]="
+        star <= (hoverRating || rating)
+      "
+      [attr.aria-label]="star + ' out of 5 stars'"
+      [attr.aria-pressed]="rating === star"
+      (mouseenter)="onHover(star)"
+      (click)="selectRating(star)">
+
+      <i
+        class="bi"
+        [ngClass]="
+          star <= (hoverRating || rating)
+          ? 'bi-star-fill'
+          : 'bi-star'
+        ">
+      </i>
+
+    </button>
+
+  </div>
+
+  <span
+    class="rating-label"
+    *ngIf="showLabel && ratingLabel">
+
+    {{ ratingLabel }}
+
+  </span>
+
+</div>
