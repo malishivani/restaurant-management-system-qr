@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 
 import { Food } from '../model/food.model';
-import { CartItem } from '../model/cart.model';
+import { CartItem, FoodPortion  } from '../model/cart.model';
 import { TableService } from './table.service';
 
 @Injectable({
@@ -78,49 +78,91 @@ export class CartService {
 
   // Add food to cart
 
-  addToCart(
-    food: Food,
-    quantity: number = 1,
-    instructions: string = ''
-  ): void {
+// Add food to cart with selected portion
 
-    if (
-      !food.isAvailable ||
-      !Number.isInteger(quantity) ||
-      quantity < 1
-    ) {
+addToCart(
+  food: Food,
+  quantity: number = 1,
+  instructions: string = '',
+  portion: FoodPortion = 'Full'
+): void {
+
+  if (
+    !food.isAvailable ||
+    !Number.isInteger(quantity) ||
+    quantity < 1
+  ) {
+    return;
+  }
+
+  let unitPrice: number | null | undefined;
+
+  switch (portion) {
+
+    case 'Quarter':
+      unitPrice = food.quarterPrice;
+      break;
+
+    case 'Half':
+      unitPrice = food.halfPrice;
+      break;
+
+    case 'Full':
+      unitPrice = food.price;
+      break;
+
+    default:
       return;
-    }
-
-    const items = [...this.cartItems.value];
-
-    const note = instructions.trim();
-
-    const index = items.findIndex(item =>
-      item.food.id === food.id &&
-      item.instructions === note
-    );
-
-    if (index !== -1) {
-
-      items[index] = {
-        ...items[index],
-        quantity: items[index].quantity + quantity
-      };
-
-    } else {
-
-      items.push({
-        food,
-        quantity,
-        instructions: note
-      });
-
-    }
-
-    this.saveCart(items);
 
   }
+
+  if (
+    unitPrice == null ||
+    !Number.isFinite(unitPrice) ||
+    unitPrice <= 0
+  ) {
+    return;
+  }
+
+  const items = [...this.cartItems.value];
+
+  const note = instructions.trim();
+
+  const index = items.findIndex(item =>
+
+    item.food.id === food.id &&
+
+    (item.portion ?? 'Full') === portion &&
+
+    item.instructions === note
+
+  );
+
+  if (index !== -1) {
+
+    items[index] = {
+      ...items[index],
+      food,
+      portion,
+      unitPrice,
+      quantity: items[index].quantity + quantity
+    };
+
+  } else {
+
+    items.push({
+      food,
+      quantity,
+      instructions: note,
+      portion,
+      unitPrice
+    });
+
+  }
+
+  this.saveCart(items);
+
+}
 
   // Increase quantity
 
@@ -224,16 +266,25 @@ export class CartService {
   }
 
   // Calculate total
+// Calculate total using selected portion price
 
-  getCartTotal(): number {
+getCartTotal(): number {
 
-    return this.cartItems.value.reduce(
-      (total, item) =>
-        total + item.food.price * item.quantity,
-      0
-    );
+  return this.cartItems.value.reduce(
 
-  }
+    (total, item) => {
+
+      const price = item.unitPrice ?? item.food.price;
+
+      return total + price * item.quantity;
+
+    },
+
+    0
+
+  );
+
+}
 
   // Clear entire cart
 

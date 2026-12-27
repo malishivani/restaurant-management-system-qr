@@ -7,31 +7,41 @@
     <a [routerLink]="['/customer/dish', food.id]">
 
       <img
-        [src]="food.image"
+        [src]="food.image || 'assets/images/food/fallback.svg'"
         [alt]="food.name"
-        class="food-image"
-        loading="lazy">
+        (error)="onImageError($event)"
+        loading="lazy"
+      />
 
     </a>
 
     <!-- Popular Badge -->
 
-    <span
-      class="popular-badge"
-      *ngIf="food.isPopular">
+    <span class="popular-badge" *ngIf="food.isPopular">
 
       <i class="bi bi-fire"></i>
       Bestseller
 
     </span>
 
-    <!-- Rating -->
+    <!-- Rating Badge -->
 
     <div class="rating-badge">
 
-      <i class="bi bi-star-fill"></i>
+      <ng-container *ngIf="food.rating > 0; else newDish">
 
-      {{ food.rating }}
+        <i class="bi bi-star-fill"></i>
+
+        {{ food.rating | number:'1.1-1' }}
+
+      </ng-container>
+
+      <ng-template #newDish>
+
+        <i class="bi bi-stars"></i>
+        New
+
+      </ng-template>
 
     </div>
 
@@ -41,7 +51,7 @@
 
   <div class="food-content">
 
-    <!-- Veg / Non Veg -->
+    <!-- Veg / Non-Veg and Preparation Time -->
 
     <div class="food-top">
 
@@ -54,7 +64,9 @@
       </div>
 
       <span class="food-type-label">
+
         {{ food.isVeg ? 'Veg' : 'Non-Veg' }}
+
       </span>
 
       <span class="preparation-time">
@@ -72,15 +84,19 @@
     <h3 class="food-name">
 
       <a [routerLink]="['/customer/dish', food.id]">
+
         {{ food.name }}
+
       </a>
 
     </h3>
 
-    <!-- Description -->
+    <!-- Food Description -->
 
     <p class="food-description">
+
       {{ food.description }}
+
     </p>
 
     <!-- Allergy Information -->
@@ -89,19 +105,34 @@
 
       <i class="bi bi-exclamation-circle"></i>
 
-      <span *ngIf="food.allergens.length > 0">
-        Contains {{ food.allergens.join(', ') }}
-      </span>
+      <ng-container
+        *ngIf="food.allergens.length > 0; else noAllergens">
 
-      <span *ngIf="food.allergens.length === 0">
-        Ask staff about allergens
-      </span>
+        <span>
+
+          {{ food.allergyStatus === 'Verified'
+            ? 'Contains'
+            : 'Potential allergens' }}
+
+          {{ food.allergens.join(', ') }}
+
+        </span>
+
+      </ng-container>
+
+      <ng-template #noAllergens>
+
+        <span>Ask staff about allergens</span>
+
+      </ng-template>
 
     </div>
 
-    <!-- Price and Add Button -->
+    <!-- Food Price and Add Button -->
 
     <div class="food-bottom">
+
+      <!-- Price -->
 
       <span class="food-price">
 
@@ -109,19 +140,26 @@
 
       </span>
 
+      <!-- Add to Cart Button -->
+
       <button
+        type="button"
         class="add-button"
         [disabled]="!food.isAvailable"
         (click)="addToCart()">
 
-        <ng-container *ngIf="food.isAvailable">
+        <ng-container *ngIf="food.isAvailable; else soldOut">
+
           <i class="bi bi-plus-lg"></i>
           ADD
+
         </ng-container>
 
-        <ng-container *ngIf="!food.isAvailable">
+        <ng-template #soldOut>
+
           Sold Out
-        </ng-container>
+
+        </ng-template>
 
       </button>
 

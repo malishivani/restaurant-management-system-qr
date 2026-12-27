@@ -1,8 +1,12 @@
 import { Component, OnInit } from '@angular/core';
+
 import { ActivatedRoute, Router } from '@angular/router';
+
 import { switchMap } from 'rxjs';
 
 import { Food } from '../../../../core/model/food.model';
+
+import { FoodPortion } from '../../../../core/model/cart.model';
 
 import { MenuService }
   from '../../../../core/services/menu.service';
@@ -27,6 +31,8 @@ export class DishDetailsComponent implements OnInit {
 
   errorMessage: string = '';
 
+  selectedPortion: FoodPortion = 'Full';
+
   constructor(
     private route: ActivatedRoute,
     private router: Router,
@@ -38,7 +44,7 @@ export class DishDetailsComponent implements OnInit {
     this.getFoodDetails();
   }
 
-  // Get food details using route ID
+  // Get individual food details
 
   getFoodDetails(): void {
 
@@ -52,6 +58,8 @@ export class DishDetailsComponent implements OnInit {
         this.errorMessage = '';
         this.quantity = 1;
         this.instructions = '';
+        this.selectedPortion = 'Full';
+        this.food = undefined;
 
         return this.menuService.getFoodById(id);
 
@@ -84,6 +92,66 @@ export class DishDetailsComponent implements OnInit {
 
   }
 
+  // Check whether multiple portions are available
+
+  get hasPortions(): boolean {
+
+    return (
+      (this.food?.quarterPrice ?? 0) > 0 ||
+      (this.food?.halfPrice ?? 0) > 0
+    );
+
+  }
+
+  // Select portion
+
+  selectPortion(portion: FoodPortion): void {
+
+    if (!this.food) {
+      return;
+    }
+
+    if (
+      portion === 'Quarter' &&
+      !(this.food.quarterPrice && this.food.quarterPrice > 0)
+    ) {
+      return;
+    }
+
+    if (
+      portion === 'Half' &&
+      !(this.food.halfPrice && this.food.halfPrice > 0)
+    ) {
+      return;
+    }
+
+    this.selectedPortion = portion;
+
+  }
+
+  // Get selected portion price
+
+  get selectedPrice(): number {
+
+    if (!this.food) {
+      return 0;
+    }
+
+    switch (this.selectedPortion) {
+
+      case 'Quarter':
+        return this.food.quarterPrice ?? 0;
+
+      case 'Half':
+        return this.food.halfPrice ?? 0;
+
+      default:
+        return this.food.price;
+
+    }
+
+  }
+
   // Increase quantity
 
   increaseQuantity(): void {
@@ -108,31 +176,48 @@ export class DishDetailsComponent implements OnInit {
 
   get totalPrice(): number {
 
-    return this.food
-      ? this.food.price * this.quantity
-      : 0;
+    return this.selectedPrice * this.quantity;
 
   }
 
-  // Add selected dish to cart
+  // Add selected portion to cart
 
   addToCart(): void {
 
-    if (!this.food || !this.food.isAvailable) {
+    if (
+      !this.food ||
+      !this.food.isAvailable ||
+      this.selectedPrice <= 0
+    ) {
       return;
     }
 
     this.cartService.addToCart(
       this.food,
       this.quantity,
-      this.instructions
+      this.instructions,
+      this.selectedPortion
     );
 
     this.router.navigate(['/customer/cart']);
 
   }
 
-  // Return to homepage
+  // Handle missing image
+
+  onImageError(event: Event): void {
+
+    const image = event.target as HTMLImageElement;
+
+    if (!image.src.endsWith('/fallback.svg')) {
+
+      image.src = 'assets/images/food/fallback.svg';
+
+    }
+
+  }
+
+  // Return to menu
 
   goBack(): void {
 

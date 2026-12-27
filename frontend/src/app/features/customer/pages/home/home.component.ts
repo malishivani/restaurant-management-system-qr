@@ -61,48 +61,23 @@ private messageTimer?: ReturnType<typeof setTimeout>;
     },
   ];
 
-  categories = [
-    {
-      id: 1,
-      name: "All",
-      icon: "bi-grid-fill",
-    },
-    {
-      id: 2,
-      name: "Starters",
-      icon: "bi-fire",
-    },
-    {
-      id: 3,
-      name: "Main Course",
-      icon: "bi-egg-fried",
-    },
-    {
-      id: 4,
-      name: "Pizza",
-      icon: "bi-pie-chart-fill",
-    },
-    {
-      id: 5,
-      name: "Burger",
-      icon: "bi-layers-fill",
-    },
-    {
-      id: 6,
-      name: "Beverages",
-      icon: "bi-cup-straw",
-    },
-    {
-      id: 7,
-      name: "Desserts",
-      icon: "bi-cake2-fill",
-    },
-  ];
-
-  ngOnInit(): void {
-    this.startCarousel();
-     this.getFoods();
+  categories: {
+  id: number;
+  name: string;
+  icon: string;
+}[] = [
+  {
+    id: 0,
+    name: 'All',
+    icon: 'bi-grid-fill'
   }
+];
+
+ngOnInit(): void {
+  this.startCarousel();
+  this.getCategories();
+  this.getFoods();
+}
 
   getFoods(): void {
 
@@ -119,6 +94,55 @@ private messageTimer?: ReturnType<typeof setTimeout>;
   });
 
 }
+getCategories(): void {
+
+  this.menuService.getCategories().subscribe({
+
+    next: (response) => {
+
+      this.categories = [
+
+        {
+          id: 0,
+          name: 'All',
+          icon: 'bi-grid-fill'
+        },
+
+        ...response.map(category => ({
+
+          id: category.category_id,
+
+          name: category.category_name,
+
+          icon: this.categoryIcons[
+            category.category_name
+          ] || 'bi-grid-fill'
+
+        }))
+
+      ];
+
+      console.log('Categories:', this.categories);
+
+    },
+
+    error: (error) => {
+
+      console.error('Error fetching categories:', error);
+
+    }
+
+  });
+
+}
+categoryIcons: Record<string, string> = {
+  'Veg Starters': 'bi-flower1',
+  'Non-Veg Starters': 'bi-fire',
+  'Veg Main Course': 'bi-egg-fried',
+  'Non-Veg Main Course': 'bi-fire',
+  'Roti & Breads': 'bi-layers-fill',
+  'Rice & Biryani': 'bi-basket-fill'
+};
 
 get filteredFoods(): Food[] {
 

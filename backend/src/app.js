@@ -1,6 +1,8 @@
 const express = require('express');
 
 const cors = require('cors');
+const categoryRoutes = require('./routes/category.routes');
+const foodRoutes = require('./routes/food.routes');
 
 // Create Express application
 
@@ -54,21 +56,20 @@ app.get('/', (req, res) => {
 
 });
 
-// Health check API
-
+// Existing health API
 app.get('/api/health', (req, res) => {
-
-  res.status(200).json({
-
-    success: true,
-
-    message: 'Backend server is healthy',
-
-    timestamp: new Date().toISOString()
-
-  });
-
+    res.status(200).json({
+        success: true,
+        message: 'Server is running'
+    });
 });
+
+// Category API Routes
+app.use('/api/categories', categoryRoutes);
+// Food API Routes
+app.use('/api/foods', foodRoutes);
+
+// Existing 404 and error handlers below
 
 // API route not found
 

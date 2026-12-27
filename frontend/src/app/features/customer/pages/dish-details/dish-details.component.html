@@ -1,136 +1,87 @@
 <div class="dish-page">
-
   <div class="container">
-
     <!-- BACK BUTTON -->
 
-    <button
-      class="back-button"
-      (click)="goBack()">
-
+    <button class="back-button" (click)="goBack()">
       <i class="bi bi-arrow-left"></i>
       Back to Menu
-
     </button>
 
     <!-- LOADING -->
 
-    <div
-      class="text-center py-5"
-      *ngIf="isLoading">
-
-      <div
-        class="spinner-border text-success"
-        role="status">
-
-        <span class="visually-hidden">
-          Loading...
-        </span>
-
+    <div class="text-center py-5" *ngIf="isLoading">
+      <div class="spinner-border text-success" role="status">
+        <span class="visually-hidden"> Loading... </span>
       </div>
 
-      <p class="mt-3">
-        Loading dish details...
-      </p>
-
+      <p class="mt-3">Loading dish details...</p>
     </div>
 
     <!-- ERROR MESSAGE -->
 
-    <div
-      class="error-box"
-      *ngIf="errorMessage">
-
+    <div class="error-box" *ngIf="errorMessage">
       <i class="bi bi-exclamation-circle"></i>
 
       <h3>{{ errorMessage }}</h3>
 
-      <button
-        class="primary-btn"
-        (click)="goBack()">
-
-        Explore Menu
-
-      </button>
-
+      <button class="primary-btn" (click)="goBack()">Explore Menu</button>
     </div>
 
     <!-- DISH DETAILS -->
 
-    <div
-      class="dish-card"
-      *ngIf="food && !isLoading && !errorMessage">
-
+    <div class="dish-card" *ngIf="food && !isLoading && !errorMessage">
       <div class="row g-0">
-
         <!-- LEFT SIDE IMAGE -->
 
         <div class="col-lg-6">
-
           <div class="dish-image-wrapper">
-
             <img
-              [src]="food.image"
+              [src]="food.image || 'assets/images/food/fallback.svg'"
               [alt]="food.name"
-              class="dish-image">
+              class="dish-image"
+              (error)="onImageError($event)"
+            />
 
-            <div
-              class="bestseller-badge"
-              *ngIf="food.isPopular">
-
+            <div class="bestseller-badge" *ngIf="food.isPopular">
               <i class="bi bi-fire"></i>
               Bestseller
-
             </div>
 
             <div class="image-rating">
-
               <i class="bi bi-star-fill"></i>
 
               {{ food.rating }}
-
             </div>
-
           </div>
-
         </div>
 
         <!-- RIGHT SIDE INFORMATION -->
 
         <div class="col-lg-6">
-
           <div class="dish-content">
-
             <!-- CATEGORY -->
 
             <div class="dish-category">
-
               {{ food.category }}
-
             </div>
 
             <!-- FOOD TYPE AND TIME -->
 
             <div class="dish-meta">
-
               <span
                 class="food-type"
-                [ngClass]="food.isVeg ? 'veg' : 'non-veg'">
-
+                [ngClass]="food.isVeg ? 'veg' : 'non-veg'"
+              >
                 <i class="bi bi-circle-fill"></i>
 
-                {{ food.isVeg ? 'Vegetarian' : 'Non-Vegetarian' }}
-
+                {{ food.isVeg ? "Vegetarian" : "Non-Vegetarian" }}
               </span>
 
               <span class="preparation-time">
-
                 <i class="bi bi-clock"></i>
 
                 {{ food.preparationTime }} mins
-
               </span>
-
             </div>
 
             <!-- FOOD NAME -->
@@ -140,95 +91,185 @@
             </h1>
 
             <!-- PRICE -->
+<!-- Dynamic Price -->
 
-            <h2 class="dish-price">
+<h2 class="dish-price" aria-live="polite">
 
-              {{ food.price | currency:'INR':'symbol':'1.0-0' }}
+  {{ selectedPrice | currency:'INR':'symbol':'1.0-0' }}
 
-            </h2>
+</h2>
+
+<!-- Portion Selection -->
+
+<div class="portion-section" *ngIf="hasPortions">
+
+  <div class="portion-heading">
+
+    <h5>
+
+      <i class="bi bi-pie-chart"></i>
+
+      Choose Portion
+
+    </h5>
+
+    <span class="portion-required">
+      Select one
+    </span>
+
+  </div>
+
+  <div
+    class="portion-options"
+    role="group"
+    aria-label="Choose portion">
+
+    <!-- Quarter -->
+
+    <button
+      type="button"
+      class="portion-card"
+      *ngIf="(food.quarterPrice ?? 0) > 0"
+      [class.selected]="selectedPortion === 'Quarter'"
+      [attr.aria-pressed]="selectedPortion === 'Quarter'"
+      (click)="selectPortion('Quarter')">
+
+      <i
+        class="bi bi-check-circle-fill portion-check"
+        *ngIf="selectedPortion === 'Quarter'">
+      </i>
+
+      <span class="portion-name">
+        Quarter
+      </span>
+
+      <span class="portion-price">
+
+        {{ food.quarterPrice |
+          currency:'INR':'symbol':'1.0-0' }}
+
+      </span>
+
+    </button>
+
+    <!-- Half -->
+
+    <button
+      type="button"
+      class="portion-card"
+      *ngIf="(food.halfPrice ?? 0) > 0"
+      [class.selected]="selectedPortion === 'Half'"
+      [attr.aria-pressed]="selectedPortion === 'Half'"
+      (click)="selectPortion('Half')">
+
+      <i
+        class="bi bi-check-circle-fill portion-check"
+        *ngIf="selectedPortion === 'Half'">
+      </i>
+
+      <span class="portion-name">
+        Half
+      </span>
+
+      <span class="portion-price">
+
+        {{ food.halfPrice |
+          currency:'INR':'symbol':'1.0-0' }}
+
+      </span>
+
+    </button>
+
+    <!-- Full -->
+
+    <button
+      type="button"
+      class="portion-card"
+      [class.selected]="selectedPortion === 'Full'"
+      [attr.aria-pressed]="selectedPortion === 'Full'"
+      (click)="selectPortion('Full')">
+
+      <i
+        class="bi bi-check-circle-fill portion-check"
+        *ngIf="selectedPortion === 'Full'">
+      </i>
+
+      <span class="portion-name">
+        Full
+      </span>
+
+      <span class="portion-price">
+
+        {{ food.price |
+          currency:'INR':'symbol':'1.0-0' }}
+
+      </span>
+
+    </button>
+
+  </div>
+
+</div>
 
             <!-- DESCRIPTION -->
 
             <p class="dish-description">
-
               {{ food.description }}
-
             </p>
 
             <!-- INGREDIENTS -->
 
             <div class="ingredients-section">
-
               <h5>
-
                 <i class="bi bi-basket2"></i>
 
                 Ingredients
-
               </h5>
 
               <div class="ingredients-list">
-
                 <span
                   class="ingredient"
-                  *ngFor="let ingredient of food.ingredients">
-
+                  *ngFor="let ingredient of food.ingredients"
+                >
                   {{ ingredient }}
-
                 </span>
-
               </div>
-
             </div>
 
             <!-- ALLERGY INFORMATION -->
 
             <div class="allergy-box">
-
               <div class="allergy-heading">
-
                 <i class="bi bi-exclamation-triangle-fill"></i>
 
                 <h5>Allergy Information</h5>
-
               </div>
 
               <p *ngIf="food.allergens.length > 0">
-
                 Contains
 
                 <strong>
-                  {{ food.allergens.join(', ') }}
+                  {{ food.allergens.join(", ") }}
                 </strong>
-
               </p>
 
               <p *ngIf="food.allergens.length === 0">
-
                 Allergen information is unavailable.
-
               </p>
 
               <small>
-
-                Please confirm ingredients and possible
-                cross-contact with restaurant staff before
-                ordering if you have a food allergy.
-
+                Please confirm ingredients and possible cross-contact with
+                restaurant staff before ordering if you have a food allergy.
               </small>
-
             </div>
 
             <!-- SPECIAL INSTRUCTIONS -->
 
             <div class="instruction-section">
-
               <label for="instructions">
-
                 Special Instructions
 
                 <span>(Optional)</span>
-
               </label>
 
               <textarea
@@ -236,32 +277,25 @@
                 rows="3"
                 maxlength="200"
                 [(ngModel)]="instructions"
-                placeholder="Example: Less spicy, no onion, extra cheese...">
+                placeholder="Example: Less spicy, no onion, extra cheese..."
+              >
               </textarea>
 
-              <div class="character-count">
-
-                {{ instructions.length }}/200
-
-              </div>
-
+              <div class="character-count">{{ instructions.length }}/200</div>
             </div>
 
             <!-- QUANTITY -->
 
             <div class="quantity-section">
-
               <h5>Quantity</h5>
 
               <div class="quantity-control">
-
                 <button
                   aria-label="Decrease quantity"
                   [disabled]="quantity <= 1"
-                  (click)="decreaseQuantity()">
-
+                  (click)="decreaseQuantity()"
+                >
                   <i class="bi bi-dash-lg"></i>
-
                 </button>
 
                 <span>{{ quantity }}</span>
@@ -269,28 +303,21 @@
                 <button
                   aria-label="Increase quantity"
                   [disabled]="quantity >= 20"
-                  (click)="increaseQuantity()">
-
+                  (click)="increaseQuantity()"
+                >
                   <i class="bi bi-plus-lg"></i>
-
                 </button>
-
               </div>
-
             </div>
 
             <!-- TOTAL PRICE -->
 
             <div class="total-section">
-
               <span>Total Amount</span>
 
               <h3>
-
-                {{ totalPrice | currency:'INR':'symbol':'1.0-0' }}
-
+                {{ totalPrice | currency: "INR" : "symbol" : "1.0-0" }}
               </h3>
-
             </div>
 
             <!-- ADD TO CART -->
@@ -298,42 +325,27 @@
             <button
               class="add-cart-button"
               [disabled]="!food.isAvailable"
-              (click)="addToCart()">
-
+              (click)="addToCart()"
+            >
               <ng-container *ngIf="food.isAvailable">
-
                 <span>
-
                   <i class="bi bi-bag-plus"></i>
 
                   Add to Cart
-
                 </span>
 
                 <span>
-
-                  {{ totalPrice | currency:'INR':'symbol':'1.0-0' }}
-
+                  {{ totalPrice | currency: "INR" : "symbol" : "1.0-0" }}
                 </span>
-
               </ng-container>
 
               <ng-container *ngIf="!food.isAvailable">
-
                 Currently Unavailable
-
               </ng-container>
-
             </button>
-
           </div>
-
         </div>
-
       </div>
-
     </div>
-
   </div>
-
 </div>

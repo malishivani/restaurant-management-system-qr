@@ -31,7 +31,6 @@
         class="add-more">
 
         <i class="bi bi-plus-lg"></i>
-
         Add More
 
       </a>
@@ -80,11 +79,11 @@
               <h4>Order Items</h4>
 
               <button
+                type="button"
                 class="clear-cart"
                 (click)="clearCart()">
 
                 <i class="bi bi-trash3"></i>
-
                 Clear Cart
 
               </button>
@@ -101,10 +100,16 @@
 
                 <!-- FOOD IMAGE -->
 
-                <img
-                  [src]="item.food.image"
-                  [alt]="item.food.name"
-                  class="cart-image">
+                <a [routerLink]="['/customer/dish', item.food.id]">
+
+                  <img
+                    [src]="item.food.image || 'assets/images/food/fallback.svg'"
+                    [alt]="item.food.name"
+                    (error)="onImageError($event)"
+                    class="cart-image"
+                    loading="lazy">
+
+                </a>
 
                 <!-- FOOD DETAILS -->
 
@@ -126,8 +131,9 @@
                     </h5>
 
                     <button
+                      type="button"
                       class="remove-item"
-                      aria-label="Remove item"
+                      [attr.aria-label]="'Remove ' + item.food.name"
                       (click)="removeItem(i)">
 
                       <i class="bi bi-x-lg"></i>
@@ -136,16 +142,28 @@
 
                   </div>
 
-                  <!-- UNIT PRICE -->
+                  <!-- PORTION AND UNIT PRICE -->
 
-                  <p class="unit-price">
+                  <div class="cart-portion-info">
 
-                    {{ item.food.price
-                      | currency:'INR':'symbol':'1.0-0' }}
+                    <span class="cart-portion-badge">
 
-                    each
+                      <i class="bi bi-pie-chart"></i>
 
-                  </p>
+                      {{ getPortionName(item) }}
+
+                    </span>
+
+                    <span class="unit-price">
+
+                      {{ getUnitPrice(item)
+                        | currency:'INR':'symbol':'1.0-2' }}
+
+                      each
+
+                    </span>
+
+                  </div>
 
                   <!-- QUANTITY AND PRICE -->
 
@@ -154,6 +172,7 @@
                     <div class="quantity-box">
 
                       <button
+                        type="button"
                         aria-label="Decrease quantity"
                         [disabled]="item.quantity <= 1"
                         (click)="decreaseQuantity(i)">
@@ -167,6 +186,7 @@
                       </span>
 
                       <button
+                        type="button"
                         aria-label="Increase quantity"
                         (click)="increaseQuantity(i)">
 
@@ -179,7 +199,7 @@
                     <span class="item-total">
 
                       {{ getItemTotal(item)
-                        | currency:'INR':'symbol':'1.0-0' }}
+                        | currency:'INR':'symbol':'1.0-2' }}
 
                     </span>
 
@@ -204,6 +224,7 @@
                 </div>
 
                 <button
+                  type="button"
                   class="instruction-button"
                   *ngIf="editingIndex !== i"
                   (click)="editInstructions(i, item)">
@@ -230,9 +251,16 @@
                     [(ngModel)]="instructionText">
                   </textarea>
 
+                  <div class="instruction-counter">
+
+                    {{ instructionText.length }}/200
+
+                  </div>
+
                   <div class="instruction-actions">
 
                     <button
+                      type="button"
                       class="cancel-button"
                       (click)="cancelEdit()">
 
@@ -241,6 +269,7 @@
                     </button>
 
                     <button
+                      type="button"
                       class="save-button"
                       (click)="saveInstructions(i)">
 
@@ -280,18 +309,33 @@
               class="bill-row"
               *ngFor="let item of cartItems">
 
-              <span>
+              <div class="bill-food-details">
 
-                {{ item.food.name }}
+                <span class="bill-food-name">
 
-                × {{ item.quantity }}
+                  {{ item.food.name }}
 
-              </span>
+                </span>
 
-              <span>
+                <small class="bill-portion">
+
+                  {{ getPortionName(item) }}
+
+                  ·
+
+                  {{ getUnitPrice(item)
+                    | currency:'INR':'symbol':'1.0-2' }}
+
+                  × {{ item.quantity }}
+
+                </small>
+
+              </div>
+
+              <span class="bill-item-price">
 
                 {{ getItemTotal(item)
-                  | currency:'INR':'symbol':'1.0-0' }}
+                  | currency:'INR':'symbol':'1.0-2' }}
 
               </span>
 
@@ -299,31 +343,28 @@
 
             <div class="bill-divider"></div>
 
-            <!-- SUBTOTAL -->
+            <!-- TOTAL QUANTITY -->
 
             <div class="bill-row">
 
-              <span>Item Total</span>
+              <span>Total Quantity</span>
 
               <span>
-
-                {{ cartService.getCartTotal()
-                  | currency:'INR':'symbol':'1.0-0' }}
-
+                {{ cartService.cartCount$ | async }}
               </span>
 
             </div>
 
-            <!-- TOTAL -->
+            <!-- TOTAL AMOUNT -->
 
-            <div class="bill-total">
+            <div class="bill-total" aria-live="polite">
 
               <span>Subtotal</span>
 
               <span>
 
                 {{ cartService.getCartTotal()
-                  | currency:'INR':'symbol':'1.0-0' }}
+                  | currency:'INR':'symbol':'1.0-2' }}
 
               </span>
 
@@ -333,7 +374,10 @@
 
             <div
               class="alert alert-warning mt-3"
+              role="alert"
               *ngIf="errorMessage">
+
+              <i class="bi bi-exclamation-circle"></i>
 
               {{ errorMessage }}
 
@@ -342,6 +386,7 @@
             <!-- CHECKOUT BUTTON -->
 
             <button
+              type="button"
               class="checkout-button"
               (click)="proceedToCheckout()">
 

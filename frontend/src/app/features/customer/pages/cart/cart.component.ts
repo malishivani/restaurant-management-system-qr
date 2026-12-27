@@ -29,6 +29,38 @@ export class CartComponent {
     private router: Router
   ) {}
 
+  // Get selected portion price
+
+  getUnitPrice(item: CartItem): number {
+
+    return item.unitPrice ?? item.food.price;
+
+  }
+
+  // Get portion name
+
+  getPortionName(item: CartItem): string {
+
+    const hasPortions =
+      (item.food.halfPrice ?? 0) > 0 ||
+      (item.food.quarterPrice ?? 0) > 0;
+
+    if (!hasPortions) {
+      return 'Regular';
+    }
+
+    return item.portion ?? 'Full';
+
+  }
+
+  // Calculate individual item total
+
+  getItemTotal(item: CartItem): number {
+
+    return this.getUnitPrice(item) * item.quantity;
+
+  }
+
   // Increase quantity
 
   increaseQuantity(index: number): void {
@@ -45,7 +77,7 @@ export class CartComponent {
 
   }
 
-  // Remove food item
+  // Remove individual food item
 
   removeItem(index: number): void {
 
@@ -53,9 +85,11 @@ export class CartComponent {
 
     this.cancelEdit();
 
+    this.errorMessage = '';
+
   }
 
-  // Edit instructions
+  // Edit cooking instructions
 
   editInstructions(
     index: number,
@@ -64,17 +98,17 @@ export class CartComponent {
 
     this.editingIndex = index;
 
-    this.instructionText = item.instructions;
+    this.instructionText = item.instructions ?? '';
 
   }
 
-  // Save instructions
+  // Save cooking instructions
 
   saveInstructions(index: number): void {
 
     this.cartService.updateInstructions(
       index,
-      this.instructionText
+      this.instructionText.trim()
     );
 
     this.cancelEdit();
@@ -91,7 +125,7 @@ export class CartComponent {
 
   }
 
-  // Clear cart
+  // Clear entire cart
 
   clearCart(): void {
 
@@ -105,15 +139,23 @@ export class CartComponent {
 
       this.cancelEdit();
 
+      this.errorMessage = '';
+
     }
 
   }
 
-  // Calculate individual item total
+  // Handle missing food image
 
-  getItemTotal(item: CartItem): number {
+  onImageError(event: Event): void {
 
-    return item.food.price * item.quantity;
+    const image = event.target as HTMLImageElement;
+
+    if (!image.src.endsWith('/fallback.svg')) {
+
+      image.src = 'assets/images/food/fallback.svg';
+
+    }
 
   }
 
@@ -121,16 +163,23 @@ export class CartComponent {
 
   proceedToCheckout(): void {
 
+    this.errorMessage = '';
+
+    if (this.cartService.getCartCount() === 0) {
+
+      this.errorMessage = 'Your cart is empty.';
+
+      return;
+
+    }
+
     if (!this.tableService.getTableNumber()) {
 
       this.errorMessage =
         'Please scan your table QR code before checkout.';
 
       return;
-    }
 
-    if (this.cartService.getCartCount() === 0) {
-      return;
     }
 
     this.router.navigate(['/customer/checkout']);

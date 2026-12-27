@@ -10,8 +10,7 @@ import { OrderTrackingComponent } from "./pages/order-tracking/order-tracking.co
 import { FeedbackComponent } from "./pages/feedback/feedback.component";
 import { PaymentComponent } from "./pages/payment/payment.component";
 import { CustomerLayoutComponent } from "./layout/customer-layout/customer-layout.component";
-import { OrderConfirmationComponent }
-  from './pages/order-confirmation/order-confirmation.component';
+import { OrderConfirmationComponent } from "./pages/order-confirmation/order-confirmation.component";
 
 const routes: Routes = [
   {
@@ -56,11 +55,11 @@ const routes: Routes = [
         component: PaymentComponent,
       },
       {
-  path: 'order-confirmation/:id',
-  component: OrderConfirmationComponent
-},
-    ]
-  }
+        path: "order-confirmation/:id",
+        component: OrderConfirmationComponent,
+      },
+    ],
+  },
 ];
 
 @NgModule({

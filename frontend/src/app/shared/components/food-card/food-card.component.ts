@@ -18,10 +18,30 @@ export class FoodCardComponent {
 
   @Output() addFood = new EventEmitter<Food>();
 
+  // Add food to cart
+
   addToCart(): void {
 
-    if (this.food.isAvailable) {
-      this.addFood.emit(this.food);
+    if (!this.food || !this.food.isAvailable) {
+      return;
+    }
+
+    this.addFood.emit(this.food);
+
+  }
+
+  // Handle missing food images
+
+  onImageError(event: Event): void {
+
+    const image = event.target as HTMLImageElement;
+
+    const fallbackImage = 'assets/images/food/fallback.svg';
+
+    if (!image.src.endsWith('/fallback.svg')) {
+
+      image.src = fallbackImage;
+
     }
 
   }

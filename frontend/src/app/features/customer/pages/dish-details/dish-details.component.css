@@ -534,3 +534,126 @@
   }
 
 }
+/* =====================================
+   PORTION SELECTION
+===================================== */
+
+.portion-section {
+  margin-bottom: 25px;
+}
+
+.portion-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.portion-heading h5 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--primary);
+  margin: 0;
+}
+
+.portion-required {
+  font-size: 12px;
+  color: var(--text-light);
+}
+
+.portion-options {
+  display: flex;
+  gap: 12px;
+}
+
+.portion-card {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 18px 10px;
+  border: 2px solid var(--border-color);
+  border-radius: 15px;
+  background-color: var(--white);
+  color: var(--primary);
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.portion-card:hover {
+  border-color: var(--primary);
+  background-color: #f1f7f3;
+  transform: translateY(-3px);
+}
+
+.portion-card.selected {
+  background-color: var(--primary);
+  border-color: var(--primary);
+  color: var(--white);
+  box-shadow: 0 5px 15px rgba(22, 61, 50, 0.18);
+}
+
+.portion-card:focus-visible {
+  outline: 3px solid var(--secondary-dark);
+  outline-offset: 3px;
+}
+
+.portion-name {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.portion-price {
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.portion-check {
+  position: absolute;
+  top: 7px;
+  right: 9px;
+  font-size: 14px;
+  color: #f5c66a;
+}
+
+/* =====================================
+   MOBILE PORTION SELECTION
+===================================== */
+
+@media (max-width: 576px) {
+
+  .portion-options {
+    gap: 8px;
+  }
+
+  .portion-card {
+    padding: 20px 5px 14px;
+    border-radius: 12px;
+  }
+
+  .portion-heading h5 {
+    font-size: 16px;
+  }
+
+  .portion-name {
+    font-size: 13px;
+  }
+
+  .portion-price {
+    font-size: 18px;
+  }
+
+  .portion-check {
+    font-size: 12px;
+    top: 5px;
+    right: 6px;
+  }
+
+}
