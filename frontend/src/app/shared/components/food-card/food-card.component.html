@@ -130,19 +130,71 @@
 
     <!-- Food Price and Add Button -->
 
-    <div class="food-bottom">
+  <!-- Price and Add Button -->
 
-      <!-- Price -->
+<div class="food-bottom">
 
-      <span class="food-price">
+  <!-- Dynamic Price -->
 
-        {{ food.price | currency:'INR':'symbol':'1.0-0' }}
+  <div class="food-price-wrapper">
 
-      </span>
+    <small
+      class="starting-label"
+      *ngIf="hasPortions">
+
+      Starting from
+
+    </small>
+
+    <span class="food-price">
+
+      {{ startingPrice | currency:'INR':'symbol':'1.0-2' }}
+
+    </span>
+
+  </div>
+
+  <!-- Add Button -->
+
+  <div class="food-add-wrapper">
+
+    <small
+      class="customizable-label"
+      *ngIf="hasPortions && food.isAvailable">
+
+      Customizable
+
+    </small>
+    <button
+      type="button"
+      class="add-button"
+      [disabled]="!food.isAvailable"
+      (click)="addToCart()">
+
+      <ng-container *ngIf="food.isAvailable">
+
+        <i class="bi bi-plus-lg"></i>
+        ADD
+
+      </ng-container>
+
+      <ng-container *ngIf="!food.isAvailable">
+
+        Sold Out
+
+      </ng-container>
+
+    </button>
+
+
+
+  </div>
+
+
 
       <!-- Add to Cart Button -->
 
-      <button
+      <!-- <button
         type="button"
         class="add-button"
         [disabled]="!food.isAvailable"
@@ -161,7 +213,7 @@
 
         </ng-template>
 
-      </button>
+      </button> -->
 
     </div>
 

@@ -3,6 +3,7 @@ const express = require('express');
 const cors = require('cors');
 const categoryRoutes = require('./routes/category.routes');
 const foodRoutes = require('./routes/food.routes');
+const tableRoutes = require('./routes/table.routes');
 
 // Create Express application
 
@@ -68,6 +69,7 @@ app.get('/api/health', (req, res) => {
 app.use('/api/categories', categoryRoutes);
 // Food API Routes
 app.use('/api/foods', foodRoutes);
+app.use('/api/tables', tableRoutes);
 
 // Existing 404 and error handlers below
 

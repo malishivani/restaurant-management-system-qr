@@ -2,6 +2,46 @@
 
   <div class="container">
 
+    <div class="container mt-3">
+
+  <!-- Validating Table -->
+
+  <div
+    class="alert alert-info"
+    *ngIf="isValidatingTable">
+
+    <i class="bi bi-hourglass-split"></i>
+    Verifying your table...
+
+  </div>
+
+  <!-- Table Information -->
+
+  <div
+    class="alert alert-success"
+    *ngIf="tableService.tableNumber$ | async as table">
+
+    <i class="bi bi-geo-alt-fill"></i>
+
+    Welcome to Saffron Kitchen
+
+    <strong> | Table {{ table }}</strong>
+
+  </div>
+
+  <!-- Invalid QR Code -->
+
+  <div
+    class="alert alert-danger"
+    *ngIf="qrError">
+
+    <i class="bi bi-exclamation-circle"></i>
+
+    {{ qrError }}
+
+  </div>
+
+</div>
     <!-- HERO BANNER -->
 
     <section

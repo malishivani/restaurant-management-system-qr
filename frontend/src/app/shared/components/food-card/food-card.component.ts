@@ -5,6 +5,8 @@ import {
   EventEmitter
 } from '@angular/core';
 
+import { Router } from '@angular/router';
+
 import { Food } from '../../../core/model/food.model';
 
 @Component({
@@ -18,7 +20,39 @@ export class FoodCardComponent {
 
   @Output() addFood = new EventEmitter<Food>();
 
-  // Add food to cart
+  constructor(private router: Router) {}
+
+  // Check available portions
+
+  get hasPortions(): boolean {
+
+    return (
+      (this.food?.halfPrice ?? 0) > 0 ||
+      (this.food?.quarterPrice ?? 0) > 0
+    );
+
+  }
+
+  // Get minimum available price
+
+  get startingPrice(): number {
+
+    const prices = [
+      this.food.price,
+      this.food.halfPrice,
+      this.food.quarterPrice
+    ].filter(
+      (price): price is number =>
+        typeof price === 'number' && price > 0
+    );
+
+    return prices.length
+      ? Math.min(...prices)
+      : this.food.price;
+
+  }
+
+  // Handle ADD button
 
   addToCart(): void {
 
@@ -26,21 +60,29 @@ export class FoodCardComponent {
       return;
     }
 
+    if (this.hasPortions) {
+
+      this.router.navigate([
+        '/customer/dish',
+        this.food.id
+      ]);
+
+      return;
+    }
+
     this.addFood.emit(this.food);
 
   }
 
-  // Handle missing food images
+  // Image fallback
 
   onImageError(event: Event): void {
 
     const image = event.target as HTMLImageElement;
 
-    const fallbackImage = 'assets/images/food/fallback.svg';
-
     if (!image.src.endsWith('/fallback.svg')) {
 
-      image.src = fallbackImage;
+      image.src = 'assets/images/food/fallback.svg';
 
     }
 

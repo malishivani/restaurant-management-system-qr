@@ -1,84 +1,58 @@
 <div class="checkout-page">
-
   <div class="container">
-
     <!-- PAGE HEADER -->
 
     <div class="checkout-header">
-
-      <a routerLink="/customer/cart"
-         class="back-link">
-
+      <a routerLink="/customer/cart" class="back-link">
         <i class="bi bi-arrow-left"></i>
 
         Back to Cart
-
       </a>
 
       <h1>Checkout</h1>
 
-      <p>
-        Review your details and confirm your order.
-      </p>
-
+      <p>Review your details and confirm your order.</p>
     </div>
 
     <!-- CHECKOUT FORM -->
 
-    <form
-      [formGroup]="checkoutForm"
-      (ngSubmit)="placeOrder()">
-
+    <form [formGroup]="checkoutForm" (ngSubmit)="placeOrder()">
       <div class="row g-4">
-
         <!-- LEFT SECTION -->
 
         <div class="col-lg-7">
-
           <!-- TABLE DETAILS -->
 
           <div class="checkout-card table-card">
-
             <div class="table-icon">
-
               <i class="bi bi-geo-alt-fill"></i>
-
             </div>
 
             <div>
-
               <h4>
                 Table
-                {{ (tableService.tableNumber$ | async) || '—' }}
+                {{ (tableService.tableNumber$ | async) || "—" }}
               </h4>
 
               <p>Dine-in Order</p>
-
             </div>
-
           </div>
 
           <!-- CUSTOMER DETAILS -->
 
           <div class="checkout-card">
-
             <h3 class="card-heading">
-
               <i class="bi bi-person"></i>
 
               Customer Details
-
             </h3>
 
             <!-- CUSTOMER NAME -->
 
             <div class="form-group">
-
               <label for="customerName">
-
                 Customer Name
                 <span class="text-danger">*</span>
-
               </label>
 
               <input
@@ -87,58 +61,34 @@
                 formControlName="customerName"
                 placeholder="Enter your name"
                 maxlength="50"
-                class="form-control">
+                class="form-control"
+              />
 
               <div
                 class="validation-error"
-                *ngIf="
-                  f['customerName'].touched &&
-                  f['customerName'].invalid
-                ">
-
-                <span
-                  *ngIf="
-                    f['customerName'].errors?.['required']
-                  ">
-
+                *ngIf="f['customerName'].touched && f['customerName'].invalid"
+              >
+                <span *ngIf="f['customerName'].errors?.['required']">
                   Customer name is required.
-
                 </span>
 
-                <span
-                  *ngIf="
-                    f['customerName'].errors?.['minlength']
-                  ">
-
+                <span *ngIf="f['customerName'].errors?.['minlength']">
                   Enter at least two characters.
-
                 </span>
 
-                <span
-                  *ngIf="
-                    f['customerName'].errors?.['pattern']
-                  ">
-
+                <span *ngIf="f['customerName'].errors?.['pattern']">
                   Remove leading or trailing spaces.
-
                 </span>
-
               </div>
-
             </div>
 
             <!-- MOBILE NUMBER -->
 
             <div class="form-group">
-
               <label for="mobileNumber">
-
                 Mobile Number
 
-                <span class="optional">
-                  (Optional)
-                </span>
-
+                <span class="optional"> (Optional) </span>
               </label>
 
               <input
@@ -148,33 +98,24 @@
                 maxlength="10"
                 formControlName="mobileNumber"
                 placeholder="Enter 10-digit mobile number"
-                class="form-control">
+                class="form-control"
+              />
 
               <div
                 class="validation-error"
-                *ngIf="
-                  f['mobileNumber'].touched &&
-                  f['mobileNumber'].invalid
-                ">
-
+                *ngIf="f['mobileNumber'].touched && f['mobileNumber'].invalid"
+              >
                 Enter a valid 10-digit Indian mobile number.
-
               </div>
-
             </div>
 
             <!-- SPECIAL INSTRUCTIONS -->
 
             <div class="form-group">
-
               <label for="specialInstructions">
-
                 Special Instructions
 
-                <span class="optional">
-                  (Optional)
-                </span>
-
+                <span class="optional"> (Optional) </span>
               </label>
 
               <textarea
@@ -183,229 +124,179 @@
                 maxlength="250"
                 formControlName="specialInstructions"
                 class="form-control"
-                placeholder="Any additional requests for the kitchen?">
+                placeholder="Any additional requests for the kitchen?"
+              >
               </textarea>
-
             </div>
-
           </div>
 
           <!-- ORDER SUMMARY -->
 
+          <!-- ORDER SUMMARY -->
+
           <div class="checkout-card">
-
             <div class="summary-header">
-
               <h3 class="card-heading">
-
                 <i class="bi bi-bag"></i>
-
                 Order Summary
-
               </h3>
 
               <a routerLink="/customer/cart">
-
                 <i class="bi bi-pencil"></i>
-
                 Edit
-
               </a>
-
             </div>
 
             <div
               class="order-item"
-              *ngFor="
-                let item of cartService.cartItems$ | async
-              ">
-
+              *ngFor="let item of cartService.cartItems$ | async"
+            >
               <img
-                [src]="item.food.image"
-                [alt]="item.food.name">
+                [src]="item.food.image || 'assets/images/food/fallback.svg'"
+                [alt]="item.food.name"
+                (error)="onImageError($event)"
+                loading="lazy"
+              />
 
               <div class="order-item-details">
+                <h5>
+                  <i
+                    class="bi bi-circle-fill food-indicator"
+                    [ngClass]="item.food.isVeg ? 'text-success' : 'text-danger'"
+                  >
+                  </i>
 
-                <h5>{{ item.food.name }}</h5>
+                  {{ item.food.name }}
+                </h5>
 
-                <p>Quantity {{ item.quantity }}</p>
+                <span class="checkout-portion">
+                  {{ getPortionName(item) }}
+                </span>
+
+                <p class="mt-2">
+                  {{
+                    getUnitPrice(item) | currency: "INR" : "symbol" : "1.0-2"
+                  }}
+
+                  × {{ item.quantity }}
+                </p>
 
                 <small *ngIf="item.instructions">
+                  <i class="bi bi-chat-left-text"></i>
 
                   {{ item.instructions }}
-
                 </small>
-
               </div>
 
               <strong>
-
-                {{ item.food.price * item.quantity
-                  | currency:'INR':'symbol':'1.0-0' }}
-
+                {{ getItemTotal(item) | currency: "INR" : "symbol" : "1.0-2" }}
               </strong>
-
             </div>
-
           </div>
-
         </div>
 
         <!-- RIGHT SECTION -->
 
         <div class="col-lg-5">
-
           <!-- COUPON -->
 
           <div class="checkout-card">
-
             <h3 class="card-heading">
-
               <i class="bi bi-ticket-perforated"></i>
 
               Apply Coupon
-
             </h3>
 
             <div class="coupon-wrapper">
-
               <input
                 type="text"
                 class="form-control"
                 placeholder="Enter coupon code"
                 aria-label="Coupon code"
                 [(ngModel)]="couponCode"
-                [ngModelOptions]="{standalone: true}"
-                [disabled]="!!appliedCoupon">
+                [ngModelOptions]="{ standalone: true }"
+                [disabled]="!!appliedCoupon"
+              />
 
               <button
                 type="button"
                 class="coupon-button"
                 *ngIf="!appliedCoupon"
-                (click)="applyCoupon()">
-
+                (click)="applyCoupon()"
+              >
                 Apply
-
               </button>
 
               <button
                 type="button"
                 class="remove-coupon"
                 *ngIf="appliedCoupon"
-                (click)="removeCoupon()">
-
+                (click)="removeCoupon()"
+              >
                 Remove
-
               </button>
-
             </div>
 
-            <p
-              class="coupon-success"
-              *ngIf="couponMessage">
-
+            <p class="coupon-success" *ngIf="couponMessage">
               <i class="bi bi-check-circle-fill"></i>
 
               {{ couponMessage }}
-
             </p>
 
-            <p
-              class="validation-error"
-              *ngIf="couponError">
-
+            <p class="validation-error" *ngIf="couponError">
               {{ couponError }}
-
             </p>
 
             <div class="available-coupons">
+              <small> WELCOME10 — Save 10% </small>
 
-              <small>
-                WELCOME10 — Save 10%
-              </small>
+              <small> FOOD20 — Save 20% on orders of ₹500+ </small>
 
-              <small>
-                FOOD20 — Save 20% on orders of ₹500+
-              </small>
-
-              <small>
-                Maximum discount ₹200.
-              </small>
-
+              <small> Maximum discount ₹200. </small>
             </div>
-
           </div>
 
           <!-- BILL DETAILS -->
 
           <div class="checkout-card bill-card">
-
             <h3 class="card-heading">
-
               <i class="bi bi-receipt"></i>
 
               Bill Details
-
             </h3>
 
             <div class="bill-row">
-
               <span>Item Total</span>
 
               <span>
-
-                {{ bill.subtotal | currency:'INR' }}
-
+                {{ bill.subtotal | currency: "INR" }}
               </span>
-
             </div>
 
-            <div
-              class="bill-row discount-row"
-              *ngIf="bill.discount > 0">
-
+            <div class="bill-row discount-row" *ngIf="bill.discount > 0">
               <span>Coupon Discount</span>
 
-              <span>
-
-                - {{ bill.discount | currency:'INR' }}
-
-              </span>
-
+              <span> - {{ bill.discount | currency: "INR" }} </span>
             </div>
 
             <div class="bill-row">
+              <span> Demo Tax ({{ billingService.taxRate }}%) </span>
 
               <span>
-                Demo Tax ({{ billingService.taxRate }}%)
+                {{ bill.tax | currency: "INR" }}
               </span>
-
-              <span>
-
-                {{ bill.tax | currency:'INR' }}
-
-              </span>
-
             </div>
 
             <div class="bill-total">
-
               <span>Total Amount</span>
 
               <span>
-
-                {{ bill.totalAmount | currency:'INR' }}
-
+                {{ bill.totalAmount | currency: "INR" }}
               </span>
-
             </div>
 
-            <div
-              class="alert alert-warning"
-              *ngIf="errorMessage">
-
+            <div class="alert alert-warning" *ngIf="errorMessage">
               {{ errorMessage }}
-
             </div>
 
             <!-- PLACE ORDER -->
@@ -413,39 +304,23 @@
             <button
               type="submit"
               class="place-order-button"
-              [disabled]="
-                isSubmitting ||
-                cartService.getCartCount() === 0
-              ">
-
+              [disabled]="isSubmitting || cartService.getCartCount() === 0"
+            >
               <span>
-
-                {{ isSubmitting
-                  ? 'Placing Order...'
-                  : 'Place Order' }}
-
+                {{ isSubmitting ? "Placing Order..." : "Place Order" }}
               </span>
 
               <i class="bi bi-arrow-right"></i>
-
             </button>
 
             <p class="payment-note">
-
               <i class="bi bi-info-circle"></i>
 
               Payment can be completed after dining.
-
             </p>
-
           </div>
-
         </div>
-
       </div>
-
     </form>
-
   </div>
-
 </div>

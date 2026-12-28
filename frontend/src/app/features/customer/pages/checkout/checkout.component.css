@@ -409,3 +409,50 @@
   }
 
 }
+.checkout-portion {
+  display: inline-flex;
+  align-items: center;
+  background-color: #e8f3eb;
+  color: var(--primary);
+  border: 1px solid #cfe5d5;
+  padding: 4px 12px;
+  border-radius: 25px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.food-indicator {
+  font-size: 10px;
+  margin-right: 5px;
+}
+
+.order-item-details h5 {
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.order-item-details small {
+  display: block;
+  margin-top: 7px;
+}
+
+.order-item-details small i {
+  margin-right: 5px;
+}
+
+@media (max-width: 576px) {
+
+  .checkout-portion {
+    font-size: 11px;
+    padding: 3px 9px;
+  }
+
+  .order-item-details p {
+    font-size: 12px;
+  }
+
+  .order-item {
+    gap: 10px;
+  }
+
+}
